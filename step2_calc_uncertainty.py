@@ -210,7 +210,7 @@ def worker_inference(rank, gpu_id, assigned_indices, args):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--input_jsonl", type=str, required=True)
-    parser.add_argument("--output_npy", type=str, default="../features/scores.npy")
+    parser.add_argument("--output_npy", type=str, default="features/scores.npy")
     parser.add_argument("--model_path", type=str, default="Qwen/Qwen2.5-VL-3B-Instruct")
     parser.add_argument("--batch_size", type=int, default=1)
     parser.add_argument("--num_gpus", type=int, default=8)

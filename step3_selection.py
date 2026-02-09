@@ -10,10 +10,10 @@ import time
 import sys
 
 # --- 默认路径配置 ---
-DEFAULT_EMB = "/home/user/GEMS/feature_gdzgNov_qwen3/llava_final_embeddings.npy"     # Step 1 输出
-DEFAULT_SCORE = "/home/user/GEMS/feature_gdzgNov_qwen3/llava_final_embeddings_scores.npy"    # Step 2 输出
-DEFAULT_JSONL = "//home/user/GEMS/feature_gdzgNov_qwen3/llava_final_valid.jsonl"      # Step 1 输出的元数据
-DEFAULT_OUTPUT = "unimax_selected_llava_nov_10.json"
+DEFAULT_EMB = "features/embeddings.npy"          # Step 1 output
+DEFAULT_SCORE = "features/scores.npy"            # Step 2 output
+DEFAULT_JSONL = "features/valid.jsonl"           # Step 1 output metadata
+DEFAULT_OUTPUT = "selected_data.json"
 
 class UniMaxSelector:
     def __init__(self, emb_path, score_path, jsonl_path, k_neighbors=20):

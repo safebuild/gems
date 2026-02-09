@@ -2,12 +2,12 @@
 set -euo pipefail
 
 # --- 1. 配置区域 (请修改这里) ---
-INPUT_JSONL="/home/user/GEMS/gdzg/SafeBuild_Bench/gdzg_November_combined.jsonl"
+INPUT_JSONL="data/input.jsonl"
 IMAGE_ROOT=""
 MODEL_PATH="Qwen/Qwen3-VL-Embedding-2B"
 
-OUTPUT_NPY="feature_gdzgNov_qwen3/llava_final_embeddings.npy"
-OUTPUT_JSONL="feature_gdzgNov_qwen3/llava_final_valid.jsonl"
+OUTPUT_NPY="features/embeddings.npy"
+OUTPUT_JSONL="features/valid.jsonl"
 
 # 并行配置
 NUM_GPUS=4

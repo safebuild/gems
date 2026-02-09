@@ -2,20 +2,20 @@
 
 # ================= 配置区域 =================
 # 输入数据路径 (请确保这是 Step 1 转换后的正确 jsonl 文件)
-INPUT_JSONL="/home/user/GEMS/feature_gdzgNov_qwen3/llava_final_valid.jsonl" 
+INPUT_JSONL="features/valid.jsonl"
 
 # 输出分数路径
-OUTPUT_NPY="/home/user/GEMS/feature_gdzgNov_qwen3/llava_final_embeddings_scores.npy"
+OUTPUT_NPY="features/scores.npy"
 
 # 模型路径
-MODEL_PATH="/home/user/model/qwen25vl3b"
+MODEL_PATH="Qwen/Qwen2.5-VL-3B-Instruct"
 
 # 运行配置
 NUM_GPUS=4           # 使用卡数
 BATCH_SIZE=8        # 显存安全值，建议保持为 1
 
 # 日志目录
-LOG_DIR="logs_step2"
+LOG_DIR="logs/step2"
 mkdir -p $LOG_DIR
 mkdir -p $(dirname $OUTPUT_NPY)
 
