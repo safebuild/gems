@@ -1,0 +1,105 @@
+{
+  "accuracy": 0.2532,
+  "macro_recall": 0.2982,
+  "correct": 557,
+  "total": 2200,
+  "category_accuracy": {
+    "00": {
+      "accuracy": 0.0843,
+      "correct": 30,
+      "total": 356
+    },
+    "01": {
+      "accuracy": 0.0181,
+      "correct": 9,
+      "total": 496
+    },
+    "02": {
+      "accuracy": 0.0968,
+      "correct": 49,
+      "total": 506
+    },
+    "03": {
+      "accuracy": 0.0806,
+      "correct": 5,
+      "total": 62
+    },
+    "04": {
+      "accuracy": 0.1667,
+      "correct": 1,
+      "total": 6
+    },
+    "06": {
+      "accuracy": 0.0513,
+      "correct": 2,
+      "total": 39
+    },
+    "08": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 3
+    },
+    "09": {
+      "accuracy": 0.0385,
+      "correct": 1,
+      "total": 26
+    },
+    "10": {
+      "accuracy": 0.3898,
+      "correct": 23,
+      "total": 59
+    },
+    "12": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 38
+    },
+    "20": {
+      "accuracy": 0.9951,
+      "correct": 202,
+      "total": 203
+    },
+    "21": {
+      "accuracy": 0.5923,
+      "correct": 170,
+      "total": 287
+    },
+    "22": {
+      "accuracy": 0.1667,
+      "correct": 3,
+      "total": 18
+    },
+    "23": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 1
+    },
+    "24": {
+      "accuracy": 0.6,
+      "correct": 12,
+      "total": 20
+    },
+    "25": {
+      "accuracy": 0.75,
+      "correct": 3,
+      "total": 4
+    },
+    "26": {
+      "accuracy": 0.3939,
+      "correct": 13,
+      "total": 33
+    },
+    "29": {
+      "accuracy": 0.4,
+      "correct": 2,
+      "total": 5
+    },
+    "30": {
+      "accuracy": 0.8421,
+      "correct": 32,
+      "total": 38
+    }
+  },
+  "task": "mcq",
+  "model": "hosted_vllm/llava-1.5-7b-hf"
+}

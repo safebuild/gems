@@ -1,0 +1,22 @@
+SafeBuild Public Release Notice
+
+This repository contains a staged public release of:
+
+- SafeBuild-Bench benchmark metadata
+- benchmark runner code and released score artifacts
+- GEMS subset-construction code and selected cached artifacts
+- rebuttal experiment packages used to support the paper discussion
+
+Important release notes:
+
+1. Image assets are not included in this repository yet. Benchmark JSONL files reference normalized
+   repo-relative placeholder paths such as `images/...`, `images/orig/...`, and `images/boxed/...`.
+2. Raw benchmark generations and the largest cached mining artifacts were intentionally moved out of
+   the main git tree to keep the repository lightweight. They can be published later as separate
+   release assets if the authors choose to do so.
+3. Some benchmarking workflows call third-party model APIs. Users are responsible for complying with
+   the terms, pricing, and access restrictions of those providers.
+4. Model names, provider names, and trademarks referenced in this repository remain the property of
+   their respective owners.
+
+For current release status and packaging decisions, see `docs/FINAL_RELEASE_AUDIT.md`.

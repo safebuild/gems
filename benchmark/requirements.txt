@@ -1,0 +1,15 @@
+# Core dependencies
+litellm
+python-dotenv
+Pillow
+tqdm
+tenacity
+
+# Data processing
+numpy
+matplotlib
+seaborn
+plotly
+
+# Optional: for better performance
+orjson

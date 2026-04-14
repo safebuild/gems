@@ -1,161 +1,70 @@
-# GEMS: Graph-based Efficient Multimodal Data Selection
+# SafeBuild Public Release
 
-A three-stage pipeline for intelligent subset selection from large-scale multimodal (image + text) datasets. GEMS combines vision-language model embeddings, uncertainty estimation, and graph-based submodular optimization to select the most informative and diverse training samples.
+This repository stages the public release for **SafeBuild-Bench** and the **GEMS** subset-construction pipeline.
 
-## Pipeline Overview
+## Project summary
 
-```
-┌─────────────────────┐     ┌─────────────────────┐     ┌─────────────────────┐
-│   Step 1: Embed     │────▶│  Step 2: Uncertainty │────▶│  Step 3: Selection  │
-│  Multimodal Fusion  │     │   Scoring (NLL)      │     │  Graph-based CELF   │
-└─────────────────────┘     └─────────────────────┘     └─────────────────────┘
-  Input JSONL + Images        Valid JSONL from S1         Embeddings + Scores
-  ──▶ Fused Embeddings        ──▶ Per-sample NLL          ──▶ Selected Subset
-       (.npy + .jsonl)             scores (.npy)               (.json)
-```
+SafeBuild-Bench is a construction-safety benchmark for multimodal large language models, built from expert-verified construction-site imagery with temporal metadata and task-specific annotations. The repository also includes **GEMS**, a graph-enhanced multimodal subset-selection pipeline used to mine high-value candidates from large, redundant industrial image-text streams before expert verification.
 
-### Step 1 — Multimodal Feature Extraction
+The public package is organized so that most users can start from the benchmark, while users interested in benchmark construction can inspect the GEMS pipeline and cached mining artifacts.
 
-Encodes each (image, text) sample into a fused embedding vector using a vision-language model. Supports multi-GPU parallel processing via chunk-based data parallelism with automatic checkpointing and merging.
+## Highlights
 
-**Supported encoders:**
-- `qwen2vl` — Qwen2.5-VL (mean-pooled hidden states from separate image/text forward passes)
-- `qwen3vl_embed` — Qwen3-VL-Embedding (single forward pass producing a unified embedding)
-- `dummy` — Random vectors for testing
+- benchmark metadata for MCQ hazard identification and free-form hazard description
+- released benchmark scores and analysis outputs
+- public benchmark runner for generation and evaluation
+- GEMS code for multimodal embedding, proxy uncertainty scoring, and graph-based subset selection
+- rebuttal experiment packages (`P0`-`P3-light`) documenting follow-up quantitative analyses
 
-**Key script:** `stage1_transformers_checkpoint_dp.py`
+## Repository layout
 
-### Step 2 — Uncertainty Scoring
+- `benchmark/`: benchmark metadata, runner code, released scores, and analysis outputs.
+- `gems/`: GEMS mining code, configs, cached selection artifacts, and releaseable mining metadata.
+- `experiments/`: rebuttal experiment packages (`P0`-`P3-light`) and their scripts/results.
+- `docs/`: release notes and a final publication checklist.
+- `scripts/`: one-off helper scripts used during release preparation.
 
-Computes per-sample uncertainty by measuring the negative log-likelihood (NLL) of a VL model's response given each image–text pair. Higher NLL indicates the model is less certain about the sample, suggesting it carries more novel or challenging information.
+## What is already included
 
-**Key script:** `step2_calc_uncertainty.py`
+- Benchmark JSONL metadata with normalized relative image paths such as `images/...`, `images/orig/...`, and `images/boxed/...`
+- Public benchmark runner code for generation and evaluation
+- Released benchmark score files under `benchmark/score/`
+- Analysis outputs used in the paper and rebuttal
+- Public-facing GEMS code and cached subset artifacts
 
-### Step 3 — Graph-based Subset Selection (UniMax + CELF)
+## What is not included yet
 
-Builds a k-NN similarity graph over the embeddings using FAISS, then runs a submodular maximization algorithm (CELF / Lazy Greedy) that balances:
-- **Diversity** — spreading influence across the graph to cover different regions of the data distribution
-- **Informativeness** — prioritizing samples with higher uncertainty scores
+- The actual image assets are not in this workspace yet.
+- The repository is therefore not fully self-contained until the releaseable image set is copied into `benchmark/data/images/`.
+- API-backed benchmarking still requires local environment setup and API keys.
+- Large optional artifacts and raw benchmark generations are intentionally kept out of this git tree and can be published later as separate release assets if needed.
 
-**Key script:** `step3_selection.py`
+## Quick start
 
-## File Structure
+1. Read [benchmark/README.md](benchmark/README.md) for benchmark setup and execution.
+2. Read [gems/README.md](gems/README.md) for the GEMS pipeline layout.
+3. Read [experiments/README.md](experiments/README.md) for rebuttal experiment artifacts.
+4. Review [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) before publishing.
 
-| File | Description |
-|------|-------------|
-| `stage1_transformers_checkpoint_dp.py` | Step 1: chunk-based distributed embedding extraction with checkpoint/resume |
-| `step2_calc_uncertainty.py` | Step 2: multi-GPU NLL uncertainty scoring |
-| `step3_selection.py` | Step 3: UniMax graph-based CELF selection |
-| `build_fused.py` | DataLoader-based fused embedding builder with AMP support |
-| `encoders.py` | Multimodal encoder implementations (Qwen2.5-VL, Qwen3-VL-Embedding, Dummy) |
-| `qwen3_vl_embedding.py` | Qwen3-VL-Embedding model and embedder class |
-| `data_utils.py` | JSONL I/O utilities and `Sample` type definition |
-| `graph_utils.py` | UniMax-style graph builder and influence/uncertainty scoring |
-| `selection.py` | Greedy selection with per-class quota constraints |
-| `run_step1.sh` | Launch Step 1 with multi-GPU parallelism |
-| `run_step1_single.sh` | Launch Step 1 on a single GPU |
-| `run_step1_merge.sh` | Merge Step 1 chunk outputs only |
-| `run_step2.sh` | Launch Step 2 uncertainty scoring |
+## Suggested release flow
 
-## Requirements
+1. Copy cleaned public images into `benchmark/data/images/`, `benchmark/data/images/orig/`, and `benchmark/data/images/boxed/` as needed.
+2. Install benchmark dependencies from `benchmark/requirements.txt`.
+3. Run a small end-to-end benchmark smoke test.
+4. Verify that sample dataset rows resolve image paths correctly.
+5. Do a final pass on licensing, model access notes, and dataset release constraints.
 
-- Python 3.8+
-- PyTorch (with CUDA)
-- [Transformers](https://github.com/huggingface/transformers) (with Qwen2.5-VL / Qwen3-VL support)
-- `qwen-vl-utils`
-- NumPy, SciPy, FAISS (`faiss-gpu` recommended), Pillow, tqdm
+## Notes
 
-## Usage
+- Dataset paths have already been rewritten to repo-relative placeholders. Use [scripts/rewrite_dataset_paths.py](scripts/rewrite_dataset_paths.py) if you regenerate metadata from private sources.
+- Large internal checkpoints, local caches, logs, and temporary annotation exports are intentionally excluded.
+- The lightweight GitHub release omits raw benchmark generations and the largest cached mining artifacts; those can be attached later as separate downloadable assets if you decide to publish them.
+- The benchmark package is the primary public entry point for most users.
 
-### Step 1 — Extract Embeddings
+## Citation
 
-**Multi-GPU (4 GPUs):**
+Citation metadata will be added here once the final paper record is finalized. If you publish this repository before the camera-ready metadata is available, keep this section as a plain note rather than a placeholder BibTeX entry.
 
-```bash
-bash run_step1.sh
-```
+## License and notice
 
-**Single GPU:**
-
-```bash
-bash run_step1_single.sh
-```
-
-Edit the configuration section at the top of each script to set paths and parameters:
-
-```bash
-INPUT_JSONL="path/to/your/data.jsonl"
-IMAGE_ROOT=""                          # optional image root prefix
-MODEL_PATH="Qwen/Qwen3-VL-Embedding-2B"
-OUTPUT_NPY="features/embeddings.npy"
-OUTPUT_JSONL="features/valid.jsonl"
-NUM_GPUS=4
-BATCH_SIZE=8
-CHUNK_SIZE=1000
-AMP_DTYPE="fp16"                       # none | fp16 | bf16
-```
-
-**Merge only** (if extraction already finished across multiple workers):
-
-```bash
-bash run_step1_merge.sh
-```
-
-### Step 2 — Compute Uncertainty Scores
-
-```bash
-bash run_step2.sh
-```
-
-Key parameters:
-
-```bash
-INPUT_JSONL="features/valid.jsonl"       # from Step 1
-OUTPUT_NPY="features/scores.npy"
-MODEL_PATH="Qwen/Qwen2.5-VL-3B-Instruct"
-NUM_GPUS=4
-BATCH_SIZE=8
-```
-
-### Step 3 — Run Selection
-
-```bash
-python step3_selection.py \
-    --emb_path   features/embeddings.npy \
-    --score_path features/scores.npy \
-    --jsonl_path features/valid.jsonl \
-    --output_path selected_data.json \
-    --ratio 0.1 \
-    --threshold 2.0
-```
-
-| Argument | Description | Default |
-|----------|-------------|---------|
-| `--emb_path` | Path to embeddings `.npy` from Step 1 | — |
-| `--score_path` | Path to uncertainty scores `.npy` from Step 2 | — |
-| `--jsonl_path` | Path to valid samples `.jsonl` from Step 1 | — |
-| `--output_path` | Output JSON file with selected samples | — |
-| `--ratio` | Fraction of data to select (e.g., `0.1` = 10%) | `0.1` |
-| `--threshold` | Information saturation threshold for submodular gain | `2.0` |
-
-## Input Data Format
-
-Each line of the input JSONL file should be a JSON object containing at minimum:
-
-```json
-{
-  "orig_image_path": "/absolute/path/to/image.jpg",
-  "description": "A worker on scaffolding without a safety harness.",
-  "rule": "GB 50484-2024 Section 8.3.1",
-  "hazard_desc": "Worker at height without fall protection",
-  "hazard_category": "fall_protection"
-}
-```
-
-## Performance Notes
-
-- **Step 1** uses `persistent_workers`, `pin_memory`, `prefetch_factor`, and AMP (fp16/bf16) for optimal GPU utilization.
-- **Step 2** spawns one process per GPU via `torch.multiprocessing` and merges results with index-based sorting for correctness.
-- **Step 3** uses FAISS GPU for fast k-NN graph construction and the CELF (Cost-Effective Lazy Forward) algorithm for near-linear submodular optimization.
-- Chunk-based checkpointing in Step 1 enables fault-tolerant resumption — existing chunk files are automatically skipped on restart.
-
+See [LICENSE](LICENSE) and [NOTICE](NOTICE). The current release uses a conservative placeholder notice until the final public license and dataset terms are approved.

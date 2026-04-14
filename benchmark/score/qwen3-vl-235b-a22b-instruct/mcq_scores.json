@@ -1,0 +1,105 @@
+{
+  "accuracy": 0.4055,
+  "macro_recall": 0.5161,
+  "correct": 892,
+  "total": 2200,
+  "category_accuracy": {
+    "00": {
+      "accuracy": 0.0899,
+      "correct": 32,
+      "total": 356
+    },
+    "01": {
+      "accuracy": 0.125,
+      "correct": 62,
+      "total": 496
+    },
+    "02": {
+      "accuracy": 0.417,
+      "correct": 211,
+      "total": 506
+    },
+    "03": {
+      "accuracy": 0.629,
+      "correct": 39,
+      "total": 62
+    },
+    "04": {
+      "accuracy": 0.3333,
+      "correct": 2,
+      "total": 6
+    },
+    "06": {
+      "accuracy": 0.3333,
+      "correct": 13,
+      "total": 39
+    },
+    "08": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 3
+    },
+    "09": {
+      "accuracy": 0.3462,
+      "correct": 9,
+      "total": 26
+    },
+    "10": {
+      "accuracy": 0.5254,
+      "correct": 31,
+      "total": 59
+    },
+    "12": {
+      "accuracy": 0.6579,
+      "correct": 25,
+      "total": 38
+    },
+    "20": {
+      "accuracy": 0.6995,
+      "correct": 142,
+      "total": 203
+    },
+    "21": {
+      "accuracy": 0.8188,
+      "correct": 235,
+      "total": 287
+    },
+    "22": {
+      "accuracy": 0.9444,
+      "correct": 17,
+      "total": 18
+    },
+    "23": {
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    "24": {
+      "accuracy": 0.7,
+      "correct": 14,
+      "total": 20
+    },
+    "25": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 4
+    },
+    "26": {
+      "accuracy": 0.8485,
+      "correct": 28,
+      "total": 33
+    },
+    "29": {
+      "accuracy": 0.6,
+      "correct": 3,
+      "total": 5
+    },
+    "30": {
+      "accuracy": 0.7368,
+      "correct": 28,
+      "total": 38
+    }
+  },
+  "task": "mcq",
+  "model": "dashscope/qwen3-vl-235b-a22b-instruct"
+}

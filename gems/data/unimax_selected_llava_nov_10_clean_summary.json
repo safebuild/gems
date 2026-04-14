@@ -1,0 +1,186 @@
+{
+  "total_records": 820,
+  "month_distribution": [
+    {
+      "month": "11",
+      "count": 820,
+      "percentage": 100.0
+    }
+  ],
+  "category_distribution": [
+    {
+      "category": "00",
+      "count": 178,
+      "percentage": 21.71
+    },
+    {
+      "category": "01",
+      "count": 154,
+      "percentage": 18.78
+    },
+    {
+      "category": "02",
+      "count": 126,
+      "percentage": 15.37
+    },
+    {
+      "category": "21",
+      "count": 117,
+      "percentage": 14.27
+    },
+    {
+      "category": "20",
+      "count": 61,
+      "percentage": 7.44
+    },
+    {
+      "category": "10",
+      "count": 38,
+      "percentage": 4.63
+    },
+    {
+      "category": "03",
+      "count": 28,
+      "percentage": 3.41
+    },
+    {
+      "category": "12",
+      "count": 20,
+      "percentage": 2.44
+    },
+    {
+      "category": "22",
+      "count": 18,
+      "percentage": 2.2
+    },
+    {
+      "category": "30",
+      "count": 15,
+      "percentage": 1.83
+    },
+    {
+      "category": "24",
+      "count": 14,
+      "percentage": 1.71
+    },
+    {
+      "category": "06",
+      "count": 13,
+      "percentage": 1.59
+    },
+    {
+      "category": "26",
+      "count": 12,
+      "percentage": 1.46
+    },
+    {
+      "category": "27",
+      "count": 12,
+      "percentage": 1.46
+    },
+    {
+      "category": "09",
+      "count": 9,
+      "percentage": 1.1
+    },
+    {
+      "category": "04",
+      "count": 4,
+      "percentage": 0.49
+    },
+    {
+      "category": "25",
+      "count": 1,
+      "percentage": 0.12
+    }
+  ],
+  "month_category_breakdown": {
+    "11": [
+      {
+        "category": "00",
+        "count": 178,
+        "percentage": 21.71
+      },
+      {
+        "category": "01",
+        "count": 154,
+        "percentage": 18.78
+      },
+      {
+        "category": "02",
+        "count": 126,
+        "percentage": 15.37
+      },
+      {
+        "category": "21",
+        "count": 117,
+        "percentage": 14.27
+      },
+      {
+        "category": "20",
+        "count": 61,
+        "percentage": 7.44
+      },
+      {
+        "category": "10",
+        "count": 38,
+        "percentage": 4.63
+      },
+      {
+        "category": "03",
+        "count": 28,
+        "percentage": 3.41
+      },
+      {
+        "category": "12",
+        "count": 20,
+        "percentage": 2.44
+      },
+      {
+        "category": "22",
+        "count": 18,
+        "percentage": 2.2
+      },
+      {
+        "category": "30",
+        "count": 15,
+        "percentage": 1.83
+      },
+      {
+        "category": "24",
+        "count": 14,
+        "percentage": 1.71
+      },
+      {
+        "category": "06",
+        "count": 13,
+        "percentage": 1.59
+      },
+      {
+        "category": "26",
+        "count": 12,
+        "percentage": 1.46
+      },
+      {
+        "category": "27",
+        "count": 12,
+        "percentage": 1.46
+      },
+      {
+        "category": "09",
+        "count": 9,
+        "percentage": 1.1
+      },
+      {
+        "category": "04",
+        "count": 4,
+        "percentage": 0.49
+      },
+      {
+        "category": "25",
+        "count": 1,
+        "percentage": 0.12
+      }
+    ]
+  }
+}

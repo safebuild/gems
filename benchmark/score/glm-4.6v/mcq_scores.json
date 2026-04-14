@@ -1,0 +1,105 @@
+{
+  "accuracy": 0.3677,
+  "macro_recall": 0.4016,
+  "correct": 809,
+  "total": 2200,
+  "category_accuracy": {
+    "00": {
+      "accuracy": 0.3258,
+      "correct": 116,
+      "total": 356
+    },
+    "01": {
+      "accuracy": 0.0141,
+      "correct": 7,
+      "total": 496
+    },
+    "02": {
+      "accuracy": 0.087,
+      "correct": 44,
+      "total": 506
+    },
+    "03": {
+      "accuracy": 0.3387,
+      "correct": 21,
+      "total": 62
+    },
+    "04": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 6
+    },
+    "06": {
+      "accuracy": 0.2308,
+      "correct": 9,
+      "total": 39
+    },
+    "08": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 3
+    },
+    "09": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 26
+    },
+    "10": {
+      "accuracy": 0.7288,
+      "correct": 43,
+      "total": 59
+    },
+    "12": {
+      "accuracy": 0.6842,
+      "correct": 26,
+      "total": 38
+    },
+    "20": {
+      "accuracy": 0.931,
+      "correct": 189,
+      "total": 203
+    },
+    "21": {
+      "accuracy": 0.9408,
+      "correct": 270,
+      "total": 287
+    },
+    "22": {
+      "accuracy": 0.8333,
+      "correct": 15,
+      "total": 18
+    },
+    "23": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 1
+    },
+    "24": {
+      "accuracy": 0.5,
+      "correct": 10,
+      "total": 20
+    },
+    "25": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 4
+    },
+    "26": {
+      "accuracy": 0.8788,
+      "correct": 29,
+      "total": 33
+    },
+    "29": {
+      "accuracy": 0.4,
+      "correct": 2,
+      "total": 5
+    },
+    "30": {
+      "accuracy": 0.7368,
+      "correct": 28,
+      "total": 38
+    }
+  },
+  "task": "mcq",
+  "model": "zai/glm-4.6v"
+}

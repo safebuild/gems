@@ -1,0 +1,105 @@
+{
+  "accuracy": 0.4027,
+  "macro_recall": 0.5367,
+  "correct": 886,
+  "total": 2200,
+  "category_accuracy": {
+    "00": {
+      "accuracy": 0.4551,
+      "correct": 162,
+      "total": 356
+    },
+    "01": {
+      "accuracy": 0.0141,
+      "correct": 7,
+      "total": 496
+    },
+    "02": {
+      "accuracy": 0.1107,
+      "correct": 56,
+      "total": 506
+    },
+    "03": {
+      "accuracy": 0.4516,
+      "correct": 28,
+      "total": 62
+    },
+    "04": {
+      "accuracy": 0.3333,
+      "correct": 2,
+      "total": 6
+    },
+    "06": {
+      "accuracy": 0.1026,
+      "correct": 4,
+      "total": 39
+    },
+    "08": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 3
+    },
+    "09": {
+      "accuracy": 0.1923,
+      "correct": 5,
+      "total": 26
+    },
+    "10": {
+      "accuracy": 0.8136,
+      "correct": 48,
+      "total": 59
+    },
+    "12": {
+      "accuracy": 0.6316,
+      "correct": 24,
+      "total": 38
+    },
+    "20": {
+      "accuracy": 0.8818,
+      "correct": 179,
+      "total": 203
+    },
+    "21": {
+      "accuracy": 0.9617,
+      "correct": 276,
+      "total": 287
+    },
+    "22": {
+      "accuracy": 0.7222,
+      "correct": 13,
+      "total": 18
+    },
+    "23": {
+      "accuracy": 1.0,
+      "correct": 1,
+      "total": 1
+    },
+    "24": {
+      "accuracy": 0.85,
+      "correct": 17,
+      "total": 20
+    },
+    "25": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 4
+    },
+    "26": {
+      "accuracy": 0.9394,
+      "correct": 31,
+      "total": 33
+    },
+    "29": {
+      "accuracy": 1.0,
+      "correct": 5,
+      "total": 5
+    },
+    "30": {
+      "accuracy": 0.7368,
+      "correct": 28,
+      "total": 38
+    }
+  },
+  "task": "mcq",
+  "model": "dashscope/qwen3-vl-plus"
+}

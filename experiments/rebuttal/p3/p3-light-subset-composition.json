@@ -1,0 +1,122 @@
+{
+  "scope": "cached_november_pool_only",
+  "random_draws": 100,
+  "seed": 20260410,
+  "pool_info": {
+    "pool_size": 8200,
+    "category_counts": {
+      "00": 643,
+      "01": 1753,
+      "21": 1275,
+      "10": 414,
+      "02": 1831,
+      "24": 106,
+      "25": 36,
+      "03": 324,
+      "20": 694,
+      "09": 135,
+      "06": 99,
+      "26": 108,
+      "30": 153,
+      "16": 18,
+      "27": 123,
+      "22": 180,
+      "13": 54,
+      "12": 218,
+      "04": 27,
+      "15": 9
+    },
+    "rare_threshold": 0.015,
+    "rare_categories": [
+      "04",
+      "06",
+      "13",
+      "15",
+      "16",
+      "24",
+      "25",
+      "26",
+      "27"
+    ],
+    "unique_regulations": 448,
+    "unique_days": 20
+  },
+  "gems": {
+    "budget_n": 820.0,
+    "unique_categories": 19.0,
+    "rare_categories_present": 8.0,
+    "rare_item_share": 0.07195121951219512,
+    "tail_enrichment_vs_pool": 1.0172413793103448,
+    "unique_regulations": 305.0,
+    "unique_days": 20.0,
+    "mean_uncertainty_score": 4.2318596839904785,
+    "top3_category_share": 0.5585365853658537,
+    "normalized_category_entropy": 0.7726170263836895,
+    "nn_mean_cosine": 0.8247925639152527,
+    "nn_p90_cosine": 0.9184958934783936
+  },
+  "uncertainty_only": {
+    "budget_n": 820.0,
+    "unique_categories": 18.0,
+    "rare_categories_present": 7.0,
+    "rare_item_share": 0.07682926829268293,
+    "tail_enrichment_vs_pool": 1.0862068965517242,
+    "unique_regulations": 80.0,
+    "unique_days": 20.0,
+    "mean_uncertainty_score": 9.651849746704102,
+    "top3_category_share": 0.6658536585365854,
+    "normalized_category_entropy": 0.719441282888595,
+    "nn_mean_cosine": 0.9257684350013733,
+    "nn_p90_cosine": 0.9940441250801086
+  },
+  "random_baseline": {
+    "budget_n": {
+      "mean": 820.0,
+      "std": 0.0
+    },
+    "unique_categories": {
+      "mean": 19.38,
+      "std": 0.6599999999999999
+    },
+    "rare_categories_present": {
+      "mean": 8.38,
+      "std": 0.66
+    },
+    "rare_item_share": {
+      "mean": 0.07064634146341463,
+      "std": 0.00798618490368733
+    },
+    "tail_enrichment_vs_pool": {
+      "mean": 0.9987931034482762,
+      "std": 0.11290813139695882
+    },
+    "unique_regulations": {
+      "mean": 304.23,
+      "std": 7.180327290590589
+    },
+    "unique_days": {
+      "mean": 19.99,
+      "std": 0.09949874371066196
+    },
+    "mean_uncertainty_score": {
+      "mean": 3.579360134601593,
+      "std": 0.08601509685118928
+    },
+    "top3_category_share": {
+      "mean": 0.5923536585365854,
+      "std": 0.015450651615259133
+    },
+    "normalized_category_entropy": {
+      "mean": 0.7689410690094465,
+      "std": 0.012043073054905106
+    },
+    "nn_mean_cosine": {
+      "mean": 0.8874037158489227,
+      "std": 0.002517100586689078
+    },
+    "nn_p90_cosine": {
+      "mean": 0.9830855476856232,
+      "std": 0.0021481975910757054
+    }
+  }
+}

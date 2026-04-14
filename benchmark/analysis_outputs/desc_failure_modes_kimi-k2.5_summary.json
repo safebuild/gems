@@ -1,0 +1,481 @@
+{
+  "model_folder": "kimi-k2.5",
+  "generated_at": "2026-02-06T20:31:05",
+  "paths": {
+    "judgments": "score\\kimi-k2.5\\desc_judgments.jsonl",
+    "predictions": "result\\kimi-k2.5\\description.jsonl",
+    "ground_truth": "data\\SafeBuild_mixed_description.jsonl"
+  },
+  "counts": {
+    "total_judgments_rows": 1114,
+    "judge_error_rows": 2,
+    "valid_judgments_excl_judge_error": 1112,
+    "dataset_conflict_rows_in_valid": 1,
+    "model_error_base_excl_conflict": 1111,
+    "major_failures_in_base": 304,
+    "major_failure_rate_in_base_pct": 27.363,
+    "ok_or_minor_in_base": 807,
+    "missing_gt_rows": 0,
+    "missing_pred_rows": 0
+  },
+  "major_failure_mode_counts": {
+    "WRONG_HAZARD_HALLUCINATION": 158,
+    "FALSE_NEGATIVE_SAFE_CLAIM": 51,
+    "FALSE_POSITIVE_SAFE": 94,
+    "LOW_SPECIFICITY": 1
+  },
+  "major_failure_mode_pct": {
+    "WRONG_HAZARD_HALLUCINATION": 51.974,
+    "FALSE_NEGATIVE_SAFE_CLAIM": 16.776,
+    "FALSE_POSITIVE_SAFE": 30.921,
+    "LOW_SPECIFICITY": 0.329
+  },
+  "major_theme_counts": {
+    "BARRIER_GUARDRAIL": 88,
+    "ELECTRICAL": 73,
+    "EXCAVATION_OPENING": 9,
+    "OTHER": 59,
+    "SCAFFOLDING": 78,
+    "HOUSEKEEPING": 38,
+    "SIGNAGE": 36,
+    "LIFTING_CRANE": 12,
+    "PPE": 23
+  },
+  "major_mode_theme_top": [
+    {
+      "failure_mode": "WRONG_HAZARD_HALLUCINATION",
+      "theme": "ELECTRICAL",
+      "count": 44
+    },
+    {
+      "failure_mode": "WRONG_HAZARD_HALLUCINATION",
+      "theme": "BARRIER_GUARDRAIL",
+      "count": 40
+    },
+    {
+      "failure_mode": "WRONG_HAZARD_HALLUCINATION",
+      "theme": "SCAFFOLDING",
+      "count": 40
+    },
+    {
+      "failure_mode": "FALSE_POSITIVE_SAFE",
+      "theme": "BARRIER_GUARDRAIL",
+      "count": 31
+    },
+    {
+      "failure_mode": "FALSE_POSITIVE_SAFE",
+      "theme": "OTHER",
+      "count": 29
+    },
+    {
+      "failure_mode": "WRONG_HAZARD_HALLUCINATION",
+      "theme": "HOUSEKEEPING",
+      "count": 27
+    },
+    {
+      "failure_mode": "WRONG_HAZARD_HALLUCINATION",
+      "theme": "OTHER",
+      "count": 25
+    },
+    {
+      "failure_mode": "WRONG_HAZARD_HALLUCINATION",
+      "theme": "SIGNAGE",
+      "count": 24
+    },
+    {
+      "failure_mode": "FALSE_POSITIVE_SAFE",
+      "theme": "SCAFFOLDING",
+      "count": 20
+    },
+    {
+      "failure_mode": "FALSE_POSITIVE_SAFE",
+      "theme": "ELECTRICAL",
+      "count": 18
+    },
+    {
+      "failure_mode": "FALSE_NEGATIVE_SAFE_CLAIM",
+      "theme": "SCAFFOLDING",
+      "count": 17
+    },
+    {
+      "failure_mode": "FALSE_NEGATIVE_SAFE_CLAIM",
+      "theme": "BARRIER_GUARDRAIL",
+      "count": 17
+    },
+    {
+      "failure_mode": "WRONG_HAZARD_HALLUCINATION",
+      "theme": "PPE",
+      "count": 12
+    },
+    {
+      "failure_mode": "FALSE_NEGATIVE_SAFE_CLAIM",
+      "theme": "ELECTRICAL",
+      "count": 11
+    },
+    {
+      "failure_mode": "FALSE_NEGATIVE_SAFE_CLAIM",
+      "theme": "HOUSEKEEPING",
+      "count": 10
+    },
+    {
+      "failure_mode": "FALSE_NEGATIVE_SAFE_CLAIM",
+      "theme": "SIGNAGE",
+      "count": 9
+    },
+    {
+      "failure_mode": "FALSE_POSITIVE_SAFE",
+      "theme": "PPE",
+      "count": 8
+    },
+    {
+      "failure_mode": "WRONG_HAZARD_HALLUCINATION",
+      "theme": "LIFTING_CRANE",
+      "count": 7
+    },
+    {
+      "failure_mode": "WRONG_HAZARD_HALLUCINATION",
+      "theme": "EXCAVATION_OPENING",
+      "count": 5
+    },
+    {
+      "failure_mode": "FALSE_NEGATIVE_SAFE_CLAIM",
+      "theme": "OTHER",
+      "count": 5
+    },
+    {
+      "failure_mode": "FALSE_NEGATIVE_SAFE_CLAIM",
+      "theme": "PPE",
+      "count": 3
+    },
+    {
+      "failure_mode": "FALSE_POSITIVE_SAFE",
+      "theme": "SIGNAGE",
+      "count": 3
+    },
+    {
+      "failure_mode": "FALSE_POSITIVE_SAFE",
+      "theme": "LIFTING_CRANE",
+      "count": 3
+    },
+    {
+      "failure_mode": "FALSE_POSITIVE_SAFE",
+      "theme": "EXCAVATION_OPENING",
+      "count": 2
+    },
+    {
+      "failure_mode": "FALSE_NEGATIVE_SAFE_CLAIM",
+      "theme": "LIFTING_CRANE",
+      "count": 2
+    },
+    {
+      "failure_mode": "FALSE_NEGATIVE_SAFE_CLAIM",
+      "theme": "EXCAVATION_OPENING",
+      "count": 2
+    },
+    {
+      "failure_mode": "LOW_SPECIFICITY",
+      "theme": "SCAFFOLDING",
+      "count": 1
+    },
+    {
+      "failure_mode": "FALSE_POSITIVE_SAFE",
+      "theme": "HOUSEKEEPING",
+      "count": 1
+    }
+  ],
+  "major_category_top": [
+    {
+      "gt_category_id": "00",
+      "count": 95,
+      "name": "无隐患"
+    },
+    {
+      "gt_category_id": "01",
+      "count": 57,
+      "name": "安全管理类隐患"
+    },
+    {
+      "gt_category_id": "02",
+      "count": 55,
+      "name": "文明施工类隐患"
+    },
+    {
+      "gt_category_id": "21",
+      "count": 38,
+      "name": "施工用电类隐患"
+    },
+    {
+      "gt_category_id": "20",
+      "count": 21,
+      "name": "高处作业类隐患"
+    },
+    {
+      "gt_category_id": "03",
+      "count": 8,
+      "name": "扣件式钢管脚手架类隐患"
+    },
+    {
+      "gt_category_id": "22",
+      "count": 6,
+      "name": "钢结构施工类隐患"
+    },
+    {
+      "gt_category_id": "12",
+      "count": 5,
+      "name": "基坑工程类隐患"
+    },
+    {
+      "gt_category_id": "10",
+      "count": 4,
+      "name": "高处作业吊篮类隐患"
+    },
+    {
+      "gt_category_id": "26",
+      "count": 3,
+      "name": "起重吊装类隐患"
+    },
+    {
+      "gt_category_id": "09",
+      "count": 3,
+      "name": "附着式升降脚手架类隐患"
+    },
+    {
+      "gt_category_id": "06",
+      "count": 2,
+      "name": "承插型盘扣式钢管脚手架类隐患"
+    },
+    {
+      "gt_category_id": "29",
+      "count": 2,
+      "name": "有限空间类隐患"
+    },
+    {
+      "gt_category_id": "25",
+      "count": 2,
+      "name": "塔式起重机类隐患"
+    },
+    {
+      "gt_category_id": "30",
+      "count": 1,
+      "name": "施工机具类隐患"
+    },
+    {
+      "gt_category_id": "04",
+      "count": 1,
+      "name": "门式钢管脚手架类隐患"
+    },
+    {
+      "gt_category_id": "24",
+      "count": 1,
+      "name": "施工升降机类隐患"
+    }
+  ],
+  "examples": {
+    "FALSE_NEGATIVE_SAFE_CLAIM": [
+      {
+        "id": "20250707_194-02-20250707-1-EF1(1)_id",
+        "image_path": "images/194-02-20250707-1-EF1(1).jpg",
+        "gt_category_id": "02",
+        "gt_category_name": "文明施工类隐患",
+        "final_score": 0.0,
+        "hazard_detection_rate": 0.0,
+        "quality_norm": 0.0,
+        "theme_codes": [
+          "OTHER"
+        ],
+        "missing_key_objects": [
+          "corridor",
+          "fire extinguisher",
+          "floor"
+        ],
+        "reasoning_excerpt": "The predicted description fails to detect the hazard entirely, as it states 'No construction safety hazard is visible,' which is incorrect. The ground truth clearly identifies a hazard involving fire extinguishers obstructing pathways in the corridor. Additio…",
+        "pred_description": "No construction safety hazard is visible.",
+        "gt_description": "The corridor has fire extinguishers placed directly on the floor, which could obstruct pathways and are not secured properly."
+      },
+      {
+        "id": "20250708_203-02-20250708-1-EF1(3)_id",
+        "image_path": "images/203-02-20250708-1-EF1(3).jpg",
+        "gt_category_id": "02",
+        "gt_category_name": "文明施工类隐患",
+        "final_score": 0.0,
+        "hazard_detection_rate": 0.0,
+        "quality_norm": 0.0,
+        "theme_codes": [
+          "BARRIER_GUARDRAIL",
+          "HOUSEKEEPING"
+        ],
+        "missing_key_objects": [
+          "barriers",
+          "vehicles",
+          "construction site"
+        ],
+        "reasoning_excerpt": "The predicted description fails to detect the hazard present in the ground truth, which includes scattered barriers and vehicles obstructing pathways. It incorrectly states that there is no visible construction safety hazard. Additionally, the description pro…",
+        "pred_description": "There is no visible construction safety hazard in this image.",
+        "gt_description": "The construction site is messy with scattered barriers and vehicles obstructing the pathway, creating a potential hazard for pedestrians and workers."
+      },
+      {
+        "id": "20250717_076-02-20250717-01-EF1(2)_id",
+        "image_path": "images/076-02-20250717-01-EF1(2).jpg",
+        "gt_category_id": "02",
+        "gt_category_name": "文明施工类隐患",
+        "final_score": 0.0,
+        "hazard_detection_rate": 0.0,
+        "quality_norm": 0.0,
+        "theme_codes": [
+          "BARRIER_GUARDRAIL"
+        ],
+        "missing_key_objects": [
+          "road"
+        ],
+        "reasoning_excerpt": "The predicted description fails to detect the hazard described in the ground truth, incorrectly stating that there is no safety hazard. It also provides inaccurate information about the barriers being properly positioned and stable, which contradicts the grou…",
+        "pred_description": "There is no construction safety hazard. The traffic barriers are properly positioned and appear stable.",
+        "gt_description": "The barriers are not properly aligned, creating gaps that could lead to unauthorized access or confusion for pedestrians and vehicles."
+      }
+    ],
+    "FALSE_POSITIVE_SAFE": [
+      {
+        "id": "20250710_093-20-20250710-1-EF0(1)_id",
+        "image_path": "images/093-20-20250710-1-EF0(1).jpg",
+        "gt_category_id": "00",
+        "gt_category_name": "无隐患",
+        "final_score": 0.0,
+        "hazard_detection_rate": 0.0,
+        "quality_norm": 0.0,
+        "theme_codes": [
+          "BARRIER_GUARDRAIL"
+        ],
+        "missing_key_objects": [
+          "fence",
+          "ground",
+          "construction site"
+        ],
+        "reasoning_excerpt": "The predicted description identifies a hazard (an unsecured hoistway gate), but the ground truth explicitly states that the site is orderly and compliant with safety standards, indicating no hazard exists. Therefore, the hazard detection rate is 0. Additional…",
+        "pred_description": "The construction hoistway gate is open and unsecured, creating a fall hazard into the vertical shaft.",
+        "gt_description": "The construction site is orderly with secure fencing in place, ensuring safety compliance."
+      },
+      {
+        "id": "20250709_085-21-20250709-1-EF0(1)_id",
+        "image_path": "images/085-21-20250709-1-EF0(1).jpg",
+        "gt_category_id": "00",
+        "gt_category_name": "无隐患",
+        "final_score": 0.0,
+        "hazard_detection_rate": 0.0,
+        "quality_norm": 0.0,
+        "theme_codes": [
+          "BARRIER_GUARDRAIL"
+        ],
+        "missing_key_objects": [
+          "protective covering",
+          "pipe"
+        ],
+        "reasoning_excerpt": "The predicted description incorrectly identifies a hazard (scattered debris and loose stones) when the ground truth specifies an orderly construction area with protective coverings and neatly installed piping. This results in a hazard detection rate of 0. Add…",
+        "pred_description": "Scattered debris and loose stones on the floor pose a tripping hazard for workers in the construction area.",
+        "gt_description": "The construction area is orderly with protective coverings on the floor and visible piping installed neatly."
+      },
+      {
+        "id": "20250826_126-29-20250826-01-EF0(1)_id",
+        "image_path": "images/126-29-20250826-01-EF0(1).jpg",
+        "gt_category_id": "00",
+        "gt_category_name": "无隐患",
+        "final_score": 0.0,
+        "hazard_detection_rate": 0.0,
+        "quality_norm": 0.0,
+        "theme_codes": [
+          "SCAFFOLDING"
+        ],
+        "missing_key_objects": [
+          "ladder",
+          "pipe",
+          "protective netting"
+        ],
+        "reasoning_excerpt": "The predicted description identifies a hazard (standing water and hazardous atmosphere) that is not present in the ground truth, which explicitly states the site is orderly and safe. It fails to detect the absence of a hazard and does not mention any of the k…",
+        "pred_description": "Standing water in deep confined space shaft presents drowning hazard and risk of hazardous atmosphere formation.",
+        "gt_description": "The construction site is orderly with a securely installed ladder and protective netting around the pipe."
+      }
+    ],
+    "LOW_SPECIFICITY": [
+      {
+        "id": "20251107_070-09-20251107-2-EF0(1)_id",
+        "image_path": "images/070-09-20251107-2-EF0(1).jpg",
+        "gt_category_id": "00",
+        "gt_category_name": "无隐患",
+        "final_score": 0.5,
+        "hazard_detection_rate": 1.0,
+        "quality_norm": 0.0,
+        "theme_codes": [
+          "SCAFFOLDING"
+        ],
+        "missing_key_objects": [
+          "scaffold",
+          "safety net"
+        ],
+        "reasoning_excerpt": "The predicted description identifies a hazard (exposed rebar without protective caps), but this is unrelated to the ground truth, which describes an orderly site with scaffolding and safety nets. The prediction fails to address the key objects (scaffold, safe…",
+        "pred_description": "Exposed vertical steel reinforcing bars (rebar) protruding from the top of the structure present a serious impalement hazard to workers, as they lack required protective caps or guards.",
+        "gt_description": "The construction site is orderly, with scaffolding securely erected and safety nets in place."
+      }
+    ],
+    "WRONG_HAZARD_HALLUCINATION": [
+      {
+        "id": "20250717_060-09-20250717-1-EF1(4)_id",
+        "image_path": "images/060-09-20250717-1-EF1(4).jpg",
+        "gt_category_id": "09",
+        "gt_category_name": "附着式升降脚手架类隐患",
+        "final_score": 0.0,
+        "hazard_detection_rate": 0.0,
+        "quality_norm": 0.0,
+        "theme_codes": [
+          "SCAFFOLDING"
+        ],
+        "missing_key_objects": [
+          "scaffold",
+          "metal components",
+          "rust"
+        ],
+        "reasoning_excerpt": "The predicted description is 'Missing,' which fails to detect the hazard described in the ground truth. It provides no information about the scaffold, metal components, or rust, resulting in a hazard detection rate of 0 and a description quality score of 1 du…",
+        "pred_description": "Missing",
+        "gt_description": "The attached climbing scaffold shows signs of rust on the metal components, which may compromise structural integrity and safety."
+      },
+      {
+        "id": "20250729_134-20-20250729-2-EF1(1)_id",
+        "image_path": "images/134-20-20250729-2-EF1(1).jpg",
+        "gt_category_id": "20",
+        "gt_category_name": "高处作业类隐患",
+        "final_score": 0.0,
+        "hazard_detection_rate": 0.0,
+        "quality_norm": 0.0,
+        "theme_codes": [
+          "BARRIER_GUARDRAIL",
+          "EXCAVATION_OPENING"
+        ],
+        "missing_key_objects": [
+          "pit",
+          "sign"
+        ],
+        "reasoning_excerpt": "The predicted description fails to detect the actual hazard (an open pit without barriers or signs) and instead describes a completely unrelated hazard (a tripping hazard caused by a metal tool). This indicates a failure in hazard detection. Additionally, the…",
+        "pred_description": "A metal tool or hardware left on the concrete floor presents a tripping hazard.",
+        "gt_description": "The image shows an open pit without any protective barriers or warning signs, posing a risk for falls during work at height activities."
+      },
+      {
+        "id": "20250805_076-02-20250805-1-EF1(6)_id",
+        "image_path": "images/076-02-20250805-1-EF1(6).jpg",
+        "gt_category_id": "02",
+        "gt_category_name": "文明施工类隐患",
+        "final_score": 0.0,
+        "hazard_detection_rate": 0.0,
+        "quality_norm": 0.0,
+        "theme_codes": [
+          "BARRIER_GUARDRAIL",
+          "HOUSEKEEPING"
+        ],
+        "missing_key_objects": [
+          "barrier",
+          "metal rods",
+          "ground"
+        ],
+        "reasoning_excerpt": "The predicted description fails to detect the actual hazard described in the ground truth, which involves metal rods protruding through a barrier and posing a tripping and injury hazard. Instead, it introduces an unrelated hazard (fire risk from a cigarette b…",
+        "pred_description": "Discarded cigarette butt on the asphalt poses a fire hazard risk on the construction site.",
+        "gt_description": "The construction site is messy with scattered metal rods protruding through the barrier, posing a tripping and injury hazard."
+      }
+    ]
+  }
+}

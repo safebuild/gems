@@ -1,0 +1,105 @@
+{
+  "accuracy": 0.3668,
+  "macro_recall": 0.3608,
+  "correct": 807,
+  "total": 2200,
+  "category_accuracy": {
+    "00": {
+      "accuracy": 0.4916,
+      "correct": 175,
+      "total": 356
+    },
+    "01": {
+      "accuracy": 0.0282,
+      "correct": 14,
+      "total": 496
+    },
+    "02": {
+      "accuracy": 0.0336,
+      "correct": 17,
+      "total": 506
+    },
+    "03": {
+      "accuracy": 0.6613,
+      "correct": 41,
+      "total": 62
+    },
+    "04": {
+      "accuracy": 0.3333,
+      "correct": 2,
+      "total": 6
+    },
+    "06": {
+      "accuracy": 0.2821,
+      "correct": 11,
+      "total": 39
+    },
+    "08": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 3
+    },
+    "09": {
+      "accuracy": 0.1154,
+      "correct": 3,
+      "total": 26
+    },
+    "10": {
+      "accuracy": 0.4068,
+      "correct": 24,
+      "total": 59
+    },
+    "12": {
+      "accuracy": 0.1579,
+      "correct": 6,
+      "total": 38
+    },
+    "20": {
+      "accuracy": 0.867,
+      "correct": 176,
+      "total": 203
+    },
+    "21": {
+      "accuracy": 0.9512,
+      "correct": 273,
+      "total": 287
+    },
+    "22": {
+      "accuracy": 0.3333,
+      "correct": 6,
+      "total": 18
+    },
+    "23": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 1
+    },
+    "24": {
+      "accuracy": 0.4,
+      "correct": 8,
+      "total": 20
+    },
+    "25": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "total": 4
+    },
+    "26": {
+      "accuracy": 0.7879,
+      "correct": 26,
+      "total": 33
+    },
+    "29": {
+      "accuracy": 0.4,
+      "correct": 2,
+      "total": 5
+    },
+    "30": {
+      "accuracy": 0.6053,
+      "correct": 23,
+      "total": 38
+    }
+  },
+  "task": "mcq",
+  "model": "hosted_vllm/Qwen2.5-VL-7B-Instruct"
+}

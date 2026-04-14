@@ -1,0 +1,37 @@
+{
+  "n_scored": 60,
+  "hazard_exact_agreement": 0.8833,
+  "dq_exact_agreement": 0.7,
+  "dq_within_one": 0.9667,
+  "dq_mean_absolute_error": 0.3333,
+  "by_reason": {
+    "HIGH_SCORE_REFERENCE": {
+      "n": 15,
+      "hazard_exact_agreement": 1.0,
+      "dq_exact_agreement": 0.6,
+      "dq_within_one": 1.0
+    },
+    "LOW_SCORE_FAILURE": {
+      "n": 15,
+      "hazard_exact_agreement": 1.0,
+      "dq_exact_agreement": 0.6667,
+      "dq_within_one": 1.0
+    },
+    "MID_SCORE_BORDERLINE": {
+      "n": 15,
+      "hazard_exact_agreement": 0.9333,
+      "dq_exact_agreement": 0.8,
+      "dq_within_one": 1.0
+    },
+    "NO_HAZARD_CONFLICT": {
+      "n": 15,
+      "hazard_exact_agreement": 0.6,
+      "dq_exact_agreement": 0.7333,
+      "dq_within_one": 0.8667
+    }
+  },
+  "second_human_available": 0,
+  "human_human_hazard_exact_agreement": null,
+  "human_human_dq_exact_agreement": null,
+  "human_human_dq_within_one": null
+}

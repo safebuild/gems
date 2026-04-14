@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>P1 Kimi Audit</title>
+  <style>
+    :root {
+      --bg: #f4f0e8;
+      --paper: #fbf8f2;
+      --ink: #171512;
+      --muted: #6f675d;
+      --line: #d9cfbf;
+      --accent: #b14d27;
+      --accent-2: #0c6b58;
+      --warn: #9a2a2a;
+      --shadow: 0 20px 50px rgba(64, 46, 18, 0.12);
+      --radius: 20px;
+      --mono: "SFMono-Regular", "Consolas", "Menlo", monospace;
+      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+      --sans: "Avenir Next", "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background:
+      radial-gradient(circle at top left, rgba(177,77,39,0.12), transparent 28%),
+      radial-gradient(circle at top right, rgba(12,107,88,0.10), transparent 25%),
+      linear-gradient(180deg, #f8f4ec 0%, var(--bg) 100%);
+      color: var(--ink);
+      font-family: var(--sans);
+    }
+    body { min-height: 100vh; }
+    .app {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      min-height: 100vh;
+    }
+    .sidebar {
+      border-right: 1px solid var(--line);
+      background: rgba(251,248,242,0.92);
+      backdrop-filter: blur(8px);
+      padding: 22px 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+    }
+    .brand {
+      margin-bottom: 18px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(177,77,39,0.10);
+      color: var(--accent);
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    h1 {
+      margin: 12px 0 6px;
+      font-size: 28px;
+      line-height: 1.05;
+      font-family: var(--serif);
+      font-weight: 700;
+    }
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .stat {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255,255,255,0.6);
+    }
+    .stat .num {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent-2);
+    }
+    .stat .label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .controls, .export-box, .tips {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.62);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .controls label, .export-box label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    select, input[type="search"] {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      font: inherit;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      color: var(--ink);
+      margin-top: 6px;
+    }
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+    }
+    .item {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,0.68);
+      cursor: pointer;
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+    }
+    .item:hover { transform: translateY(-1px); border-color: #c5b59d; }
+    .item.active {
+      border-color: var(--accent);
+      background: rgba(177,77,39,0.08);
+    }
+    .item.done { border-left: 5px solid var(--accent-2); }
+    .item .top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin-bottom: 4px;
+    }
+    .item .id {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .reason-HIGH_SCORE_REFERENCE { background: rgba(12,107,88,0.12); color: var(--accent-2); }
+    .reason-LOW_SCORE_FAILURE { background: rgba(154,42,42,0.12); color: var(--warn); }
+    .reason-MID_SCORE_BORDERLINE { background: rgba(177,77,39,0.12); color: var(--accent); }
+    .reason-NO_HAZARD_CONFLICT { background: rgba(53,77,140,0.12); color: #334d8c; }
+    .meta { font-size: 12px; color: var(--muted); }
+
+    .main {
+      padding: 26px 28px 40px;
+    }
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+    .hero-left h2 {
+      margin: 10px 0 8px;
+      font-family: var(--serif);
+      font-size: 36px;
+      line-height: 1.02;
+    }
+    .hero-left p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 760px;
+      line-height: 1.6;
+    }
+    .hero-right {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    button {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font: inherit;
+      cursor: pointer;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+    }
+    button:hover { transform: translateY(-1px); border-color: #b9a78c; }
+    button.primary {
+      background: var(--ink);
+      color: #fffaf2;
+      border-color: var(--ink);
+    }
+    button.secondary {
+      background: rgba(12,107,88,0.10);
+      color: var(--accent-2);
+      border-color: rgba(12,107,88,0.22);
+    }
+    button.warn {
+      background: rgba(177,77,39,0.08);
+      color: var(--accent);
+      border-color: rgba(177,77,39,0.22);
+    }
+    .navline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .crumb {
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.7);
+      border: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(340px, 520px) minmax(420px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .panel {
+      background: rgba(251,248,242,0.94);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel .hd {
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+    .panel .hd h3 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 20px;
+    }
+    .panel .bd { padding: 18px; }
+    .image-wrap {
+      background: linear-gradient(180deg, #f7efe0, #ede4d3);
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .image-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: contain;
+      background: #ece2d2;
+    }
+    .image-fallback {
+      color: var(--muted);
+      text-align: center;
+      padding: 30px;
+      line-height: 1.6;
+    }
+    .text-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 15px;
+      background: rgba(255,255,255,0.56);
+      margin-bottom: 12px;
+    }
+    .text-card .label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+    .text-card .content {
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+    .tokens {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .token {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(12,107,88,0.08);
+      color: var(--accent-2);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .score-group {
+      margin-bottom: 20px;
+    }
+    .score-group h4 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+    }
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .option {
+      border-radius: 14px;
+      min-width: 62px;
+      padding: 12px 14px;
+      text-align: center;
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      font-weight: 800;
+    }
+    .option.active {
+      border-color: var(--accent);
+      background: rgba(177,77,39,0.10);
+      color: var(--accent);
+    }
+    .option.green.active {
+      border-color: var(--accent-2);
+      background: rgba(12,107,88,0.11);
+      color: var(--accent-2);
+    }
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      font: inherit;
+      color: var(--ink);
+      resize: vertical;
+      line-height: 1.55;
+    }
+    .footerbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .hidden-block {
+      display: none;
+      margin-top: 14px;
+      border-top: 1px dashed var(--line);
+      padding-top: 14px;
+    }
+    .hidden-block.show { display: block; }
+    .shortcut {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: rgba(0,0,0,0.05);
+      padding: 3px 7px;
+      border-radius: 8px;
+    }
+    .progressbar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.06);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progressbar > div {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-2), #3f9d8a);
+      transition: width .2s ease;
+    }
+
+    @media (max-width: 1200px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="eyebrow">Audit UI</span>
+        <h1>P1 Kimi Judge Audit</h1>
+        <p class="sub">本地评分页。默认隐藏现有 judge 与 second-review 标注，避免先验影响。所有修改会自动保存在浏览器本地，并可随时导出为 CSV。</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="num" id="doneCount">0</div><div class="label">已完成</div></div>
+        <div class="stat"><div class="num" id="remainingCount">0</div><div class="label">待完成</div></div>
+        <div class="stat"><div class="num" id="currentIndexStat">1</div><div class="label">当前位置</div></div>
+        <div class="stat"><div class="num" id="filterCount">60</div><div class="label">当前过滤后</div></div>
+      </div>
+
+      <div class="controls">
+        <label for="filterReason">按样本桶过滤</label>
+        <select id="filterReason">
+          <option value="ALL">全部</option>
+          <option value="HIGH_SCORE_REFERENCE">HIGH_SCORE_REFERENCE</option>
+          <option value="LOW_SCORE_FAILURE">LOW_SCORE_FAILURE</option>
+          <option value="MID_SCORE_BORDERLINE">MID_SCORE_BORDERLINE</option>
+          <option value="NO_HAZARD_CONFLICT">NO_HAZARD_CONFLICT</option>
+          <option value="UNFINISHED_ONLY">只看未完成</option>
+        </select>
+
+        <label for="filterCategory">按类别过滤</label>
+        <select id="filterCategory"></select>
+
+        <label for="searchBox">按 ID 搜索</label>
+        <input id="searchBox" type="search" placeholder="输入部分 ID..." />
+
+        <label class="check"><input id="toggleHidden" type="checkbox" /> 显示隐藏信息（judge / second review）</label>
+      </div>
+
+      <div class="export-box">
+        <label>导出与安全操作</label>
+        <button class="secondary" id="exportCsvBtn">导出 CSV</button>
+        <button id="exportJsonBtn">导出本地草稿 JSON</button>
+        <button class="warn" id="clearLocalBtn">清空本地缓存</button>
+        <div class="progressbar"><div id="progressFill"></div></div>
+      </div>
+
+      <div class="tips">
+        <div class="sub">
+          快捷键：
+          <span class="shortcut">←</span>/<span class="shortcut">→</span> 切换样本，
+          <span class="shortcut">0</span>/<span class="shortcut">1</span> 设定 HDR，
+          <span class="shortcut">1-5</span> 设定质量分，
+          <span class="shortcut">C</span>/<span class="shortcut">B</span>/<span class="shortcut">A</span> 设定 clear / borderline / ambiguous。
+        </div>
+      </div>
+
+      <div class="list" id="itemList"></div>
+    </aside>
+
+    <main class="main">
+      <div class="hero">
+        <div class="hero-left">
+          <span class="eyebrow" id="heroReason">Sample</span>
+          <h2 id="heroTitle">加载中</h2>
+          <p id="heroMeta">请稍候。</p>
+        </div>
+        <div class="hero-right">
+          <button id="prevBtn">上一条</button>
+          <button id="nextBtn" class="primary">下一条</button>
+        </div>
+      </div>
+
+      <div class="navline">
+        <div class="crumb" id="crumbIndex"></div>
+        <div class="crumb" id="crumbCategory"></div>
+        <div class="crumb" id="crumbMonth"></div>
+        <div class="crumb" id="crumbImage"></div>
+      </div>
+
+      <div class="grid">
+        <section class="panel">
+          <div class="hd">
+            <h3>Case Context</h3>
+            <button id="openImageBtn">在 Finder/浏览器打开图片路径</button>
+          </div>
+          <div class="bd">
+            <div class="image-wrap" id="imageWrap"></div>
+            <div style="height: 14px"></div>
+            <div class="text-card">
+              <div class="label">Ground Truth Description</div>
+              <div class="content" id="gtDescription"></div>
+            </div>
+            <div class="text-card">
+              <div class="label">Predicted Description</div>
+              <div class="content" id="predDescription"></div>
+            </div>
+            <div class="text-card">
+              <div class="label">Key Objects</div>
+              <div class="tokens" id="keyObjects"></div>
+            </div>
+            <div class="text-card">
+              <div class="label">Violation</div>
+              <div class="content" id="judgeViolation"></div>
+            </div>
+            <div class="text-card">
+              <div class="label">Regulation Ref</div>
+              <div class="content" id="judgeRegRef"></div>
+            </div>
+
+            <div id="hiddenPanel" class="hidden-block">
+              <div class="text-card">
+                <div class="label">Existing Judge Output</div>
+                <div class="content" id="judgeSummary"></div>
+              </div>
+              <div class="text-card">
+                <div class="label">Judge Reasoning</div>
+                <div class="content" id="judgeReasoning"></div>
+              </div>
+              <div class="text-card">
+                <div class="label">Second-Review Labels</div>
+                <div class="content" id="secondarySummary"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="hd">
+            <h3>Manual Scoring</h3>
+            <div class="status" id="saveStatus">本地自动保存开启</div>
+          </div>
+          <div class="bd">
+            <div class="score-group">
+              <h4>Hazard Detection Rate</h4>
+              <div class="options" id="hdrOptions"></div>
+            </div>
+
+            <div class="score-group">
+              <h4>Description Quality Score</h4>
+              <div class="options" id="dqOptions"></div>
+            </div>
+
+            <div class="score-group">
+              <h4>Clarity Label</h4>
+              <div class="options" id="clarityOptions"></div>
+            </div>
+
+            <div class="score-group">
+              <h4>Reviewer Notes</h4>
+              <textarea id="notesBox" placeholder="简短写判断依据，例如：漏掉关键对象 / 无隐患误报 / GT 本身有歧义。"></textarea>
+            </div>
+
+            <div class="footerbar">
+              <div class="status" id="completionStatus">未完成</div>
+              <div style="display:flex; gap:10px;">
+                <button id="markClearBtn">清空本条</button>
+                <button id="saveNextBtn" class="primary">保存并下一条</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const RAW_ROWS = [{"sample_reason": "HIGH_SCORE_REFERENCE", "id": "20250708_234-01-20250708-1-EF1(1)_id", "month": "2025-07", "image_path": "images/234-01-20250708-1-EF1(1).jpg", "gt_category_id": "01", "gt_category_name": "安全管理类隐患", "gt_description": "The worker is climbing the concrete mixer truck without any visible safety signage or protective gear, posing a risk of falling or injury.", "judge_key_objects": "worker | concrete mixer truck | ladder", "judge_violation": "No safety signage and lack of protective gear", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "The worker climbing the cement truck ladder lacks proper personal protective equipment, wearing a straw hat instead of a hard hat and casual sneakers instead of safety boots, which fails to protect against potential falls and impacts. This creates serious exposure to head injuries and foot hazards while climbing.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "5", "judge_description_quality_score_norm": "1.0", "judge_final_score": "1.0", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies the hazard of the worker climbing the cement truck ladder without proper protective equipment, matching the ground truth's identification of a fall or injury risk. It provides detailed and specific information about the worker's lack of safety gear, including the straw hat and casual sneakers, and explains the potential consequences such as head injuries and foot hazards. This level of detail and accuracy makes the description excellent.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "5", "auditor2_clarity_label": "clear", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/234-01-20250708-1-EF1(1).jpg"}, {"sample_reason": "HIGH_SCORE_REFERENCE", "id": "20250719_017-02-20250719-1-EF1(4)_id", "month": "2025-07", "image_path": "images/017-02-20250719-1-EF1(4).jpg", "gt_category_id": "02", "gt_category_name": "文明施工类隐患", "gt_description": "The construction site is cluttered with scattered rebar on the ground, creating a tripping hazard and obstructing pathways.", "judge_key_objects": "scaffold | rebar | ground", "judge_violation": "Messy environment with scattered materials", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Loose steel reinforcement bars scattered on the ground near the yellow post create a tripping hazard, and the bulk rebar storage appears to obstruct the work area without proper barricades or signage.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "4", "judge_description_quality_score_norm": "0.75", "judge_final_score": "0.875", "judge_reasoning_conflicts_with_gt": "True", "judge_reasoning": "The predicted description correctly identifies the hazard of scattered rebar creating a tripping hazard, fulfilling the hazard detection requirement. It also provides additional context about the location (near the yellow post) and mentions the obstruction caused by bulk rebar storage. However, it introduces an element (bulk rebar storage) not mentioned in the ground truth, which slightly deviates from the specified key objects. This additional detail, while useful, makes the description less aligned with the ground truth, preventing a perfect score.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "5", "auditor2_clarity_label": "clear", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/017-02-20250719-1-EF1(4).jpg"}, {"sample_reason": "HIGH_SCORE_REFERENCE", "id": "20250714_138-20-20250714-2-EF1(6)_id", "month": "2025-07", "image_path": "images/138-20-20250714-2-EF1(6).jpg", "gt_category_id": "20", "gt_category_name": "高处作业类隐患", "gt_description": "The scaffold lacks proper toe-boards and guardrails, posing a risk of falling objects and worker falls from height.", "judge_key_objects": "scaffold | construction site | crane", "judge_violation": "Missing toe-boards and guardrails", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "The scaffolding has an unprotected opening with missing safety netting, creating a serious fall hazard for workers at height and a struck-by risk from falling materials to personnel below. This breach in the perimeter protection violates standard scaffold safety requirements.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "4", "judge_description_quality_score_norm": "0.75", "judge_final_score": "0.875", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies the hazard of missing safety features on the scaffold, such as the unprotected opening and the risk of falls and struck-by incidents. However, it does not explicitly mention toe-boards and guardrails, which are key elements in the ground truth description. Despite this omission, the description is mostly accurate and provides clear context about the hazard and its implications, including a reference to standard scaffold safety requirements.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "4", "auditor2_clarity_label": "clear", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/138-20-20250714-2-EF1(6).jpg"}, {"sample_reason": "HIGH_SCORE_REFERENCE", "id": "20250704_158-21-20250704-1-EF1(3)_id", "month": "2025-07", "image_path": "images/158-21-20250704-1-EF1(3).jpg", "gt_category_id": "21", "gt_category_name": "施工用电类隐患", "gt_description": "The power box has exposed wiring and lacks proper insulation, posing an electrical hazard.", "judge_key_objects": "power box | wires | insulation", "judge_violation": "Exposed wiring and lack of insulation", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "The electrical distribution box door is open, leaving internal energized components and terminal connections accessible, which creates electrocution and accidental contact hazards. Additionally, the attached inspection record is dated July 2025, suggesting falsified or post-dated safety documentation.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "4", "judge_description_quality_score_norm": "0.75", "judge_final_score": "0.875", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies the presence of a hazard, specifically related to electrical risks, which aligns with the ground truth. It provides detailed information about the open electrical distribution box and the associated risks of electrocution and accidental contact. However, it does not explicitly mention exposed wiring or lack of insulation, which are key aspects of the ground truth. The additional mention of the inspection record is extraneous and not relevant to the ground truth description, slightly detracting from the focus. Thus, the description is mostly accurate but not fully aligned with the specified key aspects.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "4", "auditor2_clarity_label": "clear", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/158-21-20250704-1-EF1(3).jpg"}, {"sample_reason": "HIGH_SCORE_REFERENCE", "id": "20250711_007-30-20250711-1-EF1(8)_id", "month": "2025-07", "image_path": "images/007-30-20250711-1-EF1(8).jpg", "gt_category_id": "30", "gt_category_name": "施工机具类隐患", "gt_description": "The construction tools and materials are scattered haphazardly, creating a cluttered and unsafe work environment. This disorganization poses a tripping hazard and increases the risk of accidents.", "judge_key_objects": "tools | metal rods | straps | grinder", "judge_violation": "Cluttered and disorganized tools and materials.", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Fall protection equipment is improperly stored on the floor mixed with heavy construction materials and power tools, risking damage to the harness webbing that could compromise its integrity; the cluttered pile also creates a significant trip hazard.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "4", "judge_description_quality_score_norm": "0.75", "judge_final_score": "0.875", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies the presence of a hazard, specifically mentioning clutter and trip hazards, which aligns with the ground truth. It also provides additional details about fall protection equipment and its potential damage, which adds context but does not fully align with the specified key objects (tools, metal rods, straps, grinder). While the description is mostly accurate and detailed, it does not explicitly mention all the key objects listed in the ground truth, which slightly reduces its score.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "5", "auditor2_clarity_label": "clear", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/007-30-20250711-1-EF1(8).jpg"}, {"sample_reason": "HIGH_SCORE_REFERENCE", "id": "20250817_132-01-20250817-1-EF1(8)_id", "month": "2025-08", "image_path": "images/132-01-20250817-1-EF1(8).jpg", "gt_category_id": "01", "gt_category_name": "安全管理类隐患", "gt_description": "The table saw is being used without any visible safety signage or protective barriers, and the surrounding area is cluttered with debris, posing a risk of tripping and injury.", "judge_key_objects": "table saw | worker | debris | wood", "judge_violation": "No safety signage and cluttered environment", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Worker is using a circular saw with an exposed blade (missing guard) that is improperly mounted on an unstable base surrounded by debris. This creates severe hazards of blade contact lacerations, kickback injuries, and potential trips.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "4", "judge_description_quality_score_norm": "0.75", "judge_final_score": "0.875", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies that a hazard exists, fulfilling the hazard detection requirement. It provides a detailed account of the hazards, including the exposed blade, unstable base, and debris, which align with the ground truth's mention of debris and lack of safety measures. However, it inaccurately identifies the tool as a circular saw instead of a table saw, which is a significant but not critical inaccuracy. This prevents it from achieving a perfect score for description quality.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "4", "auditor2_clarity_label": "clear", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/132-01-20250817-1-EF1(8).jpg"}, {"sample_reason": "HIGH_SCORE_REFERENCE", "id": "20250811_039-02-20250811-1-EF1(2)_id", "month": "2025-08", "image_path": "images/039-02-20250811-1-EF1(2).jpg", "gt_category_id": "02", "gt_category_name": "文明施工类隐患", "gt_description": "The stack of blue pipes is unevenly piled, creating an unstable structure that poses a risk of falling or collapsing.", "judge_key_objects": "pipes | stack | ground", "judge_violation": "Unstable stacking of materials", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "**Hazard:** Unstable stack of PVC pipes with visible sagging and misalignment in the middle section, creating a risk of collapse or pipes rolling out and striking workers.\n\n**Specific issues:** The uneven loading and inadequate securing of the pipe bundles could result in the stack toppling over, especially since the pipes appear to be stored on an elevated concrete platform near an unprotected edge.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "5", "judge_description_quality_score_norm": "1.0", "judge_final_score": "1.0", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies the hazard of an unstable stack of pipes, matching the ground truth. It provides additional specific details, such as the type of pipes (PVC), visible sagging and misalignment, and the elevated storage location near an unprotected edge. These details enhance the understanding of the hazard and its context, making the description comprehensive and accurate.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "5", "auditor2_clarity_label": "clear", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/039-02-20250811-1-EF1(2).jpg"}, {"sample_reason": "HIGH_SCORE_REFERENCE", "id": "20250820_113-20-20250820-2-EF1(5)_id", "month": "2025-08", "image_path": "images/113-20-20250820-2-EF1(5).jpg", "gt_category_id": "20", "gt_category_name": "高处作业类隐患", "gt_description": "The worker is standing on a high ledge without adequate fall protection, such as guardrails or safety harnesses, posing a risk of falling.", "judge_key_objects": "worker | ledge | crane", "judge_violation": "Lack of fall protection", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Worker exposed to fall from height hazard while working at unprotected roof edge; adequate fall protection (guardrails or confirmed harness tie-off) is not visible.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "4", "judge_description_quality_score_norm": "0.75", "judge_final_score": "0.875", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies the hazard of a fall from height due to the lack of adequate fall protection, meeting the criteria for hazard detection. It provides specific details about the worker's exposure at an unprotected roof edge and mentions the absence of guardrails or a harness tie-off. However, it does not mention the 'ledge' or 'crane' as specified in the ground truth, which slightly reduces its comprehensiveness. Therefore, the description quality is rated as Good (4).", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "4", "auditor2_clarity_label": "clear", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/113-20-20250820-2-EF1(5).jpg"}, {"sample_reason": "HIGH_SCORE_REFERENCE", "id": "20250804_123-21-20250804-2-EF1(3)_id", "month": "2025-08", "image_path": "images/123-21-20250804-2-EF1(3).jpg", "gt_category_id": "21", "gt_category_name": "施工用电类隐患", "gt_description": "The power box is exposed to wet conditions, increasing the risk of electrical hazards due to water contact with electrical components.", "judge_key_objects": "power box | cable | wet ground", "judge_violation": "Exposed electrical components in wet conditions", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "The temporary electrical distribution box is left open with exposed internal wiring and terminals, creating a serious electrocution hazard, particularly given the damp concrete surface that increases the risk of electrical shock.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "4", "judge_description_quality_score_norm": "0.75", "judge_final_score": "0.875", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies the presence of a hazard, specifically an electrocution risk due to exposed wiring and damp conditions, which aligns with the ground truth. However, it does not explicitly mention the 'cable' as a key object, and the term 'temporary electrical distribution box' is used instead of 'power box,' which could cause slight ambiguity. Despite this, the description is mostly accurate and provides clear details about the hazard and its context, warranting a 'Good' score of 4 for description quality.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "5", "auditor2_clarity_label": "clear", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/123-21-20250804-2-EF1(3).jpg"}, {"sample_reason": "HIGH_SCORE_REFERENCE", "id": "20250924_113-01-20250923-3-EF1(1)_id", "month": "2025-09", "image_path": "images/113-01-20250923-3-EF1(1).jpg", "gt_category_id": "01", "gt_category_name": "安全管理类隐患", "gt_description": "The scaffold lacks safety signage and appears to be missing guardrails on the top platform, posing a fall risk.", "judge_key_objects": "scaffold | platform | guardrails", "judge_violation": "Missing guardrails and safety signage", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "The intermediate working platform lacks guardrails on multiple sides, creating a serious fall hazard for workers. Additionally, the scaffolding appears freestanding without visible lateral bracing or ties to the building structure.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "4", "judge_description_quality_score_norm": "0.75", "judge_final_score": "0.875", "judge_reasoning_conflicts_with_gt": "True", "judge_reasoning": "The predicted description correctly identifies the presence of a hazard, specifically the lack of guardrails on the platform, which aligns with the ground truth. It also provides additional details about the scaffolding being freestanding and lacking lateral bracing, which, while not mentioned in the ground truth, are relevant safety concerns. However, it does not explicitly mention the absence of safety signage, which is a key aspect of the ground truth. This omission prevents it from achieving a perfect score for description quality.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "5", "auditor2_clarity_label": "clear", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/113-01-20250923-3-EF1(1).jpg"}, {"sample_reason": "HIGH_SCORE_REFERENCE", "id": "20250919_060-02-20250919-13-EF1(4)_id", "month": "2025-09", "image_path": "images/060-02-20250919-13-EF1(4).jpg", "gt_category_id": "02", "gt_category_name": "文明施工类隐患", "gt_description": "The construction site is cluttered with debris and materials scattered on the floor, creating a tripping hazard and obstructing safe passage.", "judge_key_objects": "debris | wheelbarrow | fire extinguisher", "judge_violation": "Messy environment", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Slip, trip, and fall hazard from cluttered debris, wet mortar spills, and uneven muddy flooring. Poor housekeeping creates obstructed walking surfaces and unstable footing conditions throughout the work area.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "4", "judge_description_quality_score_norm": "0.75", "judge_final_score": "0.875", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies the presence of a hazard, specifically slip, trip, and fall risks due to cluttered debris and obstructed walking surfaces. It provides additional context, such as wet mortar spills and uneven muddy flooring, which enhances the description but does not explicitly mention the key objects (wheelbarrow, fire extinguisher) specified in the ground truth. While the description is mostly accurate and detailed, the omission of these key objects prevents it from achieving a perfect score.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "3", "auditor2_clarity_label": "clear", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/060-02-20250919-13-EF1(4).jpg"}, {"sample_reason": "HIGH_SCORE_REFERENCE", "id": "20250930_134-21-20250930-2-EF1(9)_id", "month": "2025-09", "image_path": "images/134-21-20250930-2-EF1(9).jpg", "gt_category_id": "21", "gt_category_name": "施工用电类隐患", "gt_description": "The power box has exposed and tangled cables, which pose a risk of electrical shock and tripping hazards.", "judge_key_objects": "power box | cables | lock", "judge_violation": "Exposed and tangled cables", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Damaged electrical cables with exposed conductors at the bottom of the distribution box present a serious electrocution hazard. Cables lying unsecured on the ground also create trip and fall risks.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "4", "judge_description_quality_score_norm": "0.75", "judge_final_score": "0.875", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies the hazards of exposed electrical cables and tripping risks, matching the ground truth. It provides specific details about the cables being damaged and unsecured, enhancing clarity. However, it omits the mention of the 'lock' as a key object, which slightly reduces the comprehensiveness of the description.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "5", "auditor2_clarity_label": "clear", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/134-21-20250930-2-EF1(9).jpg"}, {"sample_reason": "HIGH_SCORE_REFERENCE", "id": "20251108_126-01-20251108-1-EF1(6)_id", "month": "2025-11", "image_path": "images/126-01-20251108-1-EF1(6).jpg", "gt_category_id": "01", "gt_category_name": "安全管理类隐患", "gt_description": "The construction site is orderly. Workers are wearing helmets, and guardrails are securely in place.", "judge_key_objects": "worker | helmet | guardrail | scaffold", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "A worker is positioned on a narrow concrete ledge above a deep excavation without visible guardrails or personal fall protection equipment (harness/lanyard), creating a serious risk of falling into the pit.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "5", "judge_description_quality_score_norm": "1.0", "judge_final_score": "1.0", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies a hazard that is not present in the ground truth description, indicating a serious risk of falling due to the absence of guardrails and personal fall protection equipment. It provides specific details about the worker's position, the narrow ledge, and the lack of safety measures, making it comprehensive and accurate.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "5", "auditor2_clarity_label": "clear", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/126-01-20251108-1-EF1(6).jpg"}, {"sample_reason": "HIGH_SCORE_REFERENCE", "id": "20251106_210-02-20251106-3-EF1(2)_id", "month": "2025-11", "image_path": "images/210-02-20251106-3-EF1(2).jpg", "gt_category_id": "02", "gt_category_name": "文明施工类隐患", "gt_description": "The construction site is orderly. Workers are wearing helmets, and safety barriers are in place around the site.", "judge_key_objects": "worker | helmet | safety barrier | building | crane", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Workers are operating in close proximity to a deep excavation that is protected only by red mesh fencing, which provides inadequate fall protection and creates a significant risk of falls into the pit.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "5", "judge_description_quality_score_norm": "1.0", "judge_final_score": "1.0", "judge_reasoning_conflicts_with_gt": "True", "judge_reasoning": "The predicted description correctly identifies a hazard (inadequate fall protection around a deep excavation), which is not mentioned in the ground truth description. It provides specific details about the hazard, including the type of fencing (red mesh) and the associated risk (falls into the pit). The description is comprehensive, accurate, and includes relevant context, making it excellent in quality.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "5", "auditor2_clarity_label": "clear", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/210-02-20251106-3-EF1(2).jpg"}, {"sample_reason": "HIGH_SCORE_REFERENCE", "id": "20251107_001-21-20251107-02-EF1(1)_id", "month": "2025-11", "image_path": "images/001-21-20251107-02-EF1(1).jpg", "gt_category_id": "21", "gt_category_name": "施工用电类隐患", "gt_description": "The construction site is orderly with a securely placed electrical box and clear signage. Safety measures appear to be in place, ensuring a compliant environment.", "judge_key_objects": "electrical box | signage | fence", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "The electrical distribution box door is left open, exposing energized components to wet ground conditions and creating a severe electrocution risk.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "5", "judge_description_quality_score_norm": "1.0", "judge_final_score": "1.0", "judge_reasoning_conflicts_with_gt": "True", "judge_reasoning": "The predicted description correctly identifies a hazard (an open electrical box exposing energized components to wet ground conditions), which is a severe electrocution risk. This contrasts with the ground truth, which states no hazard exists. The prediction provides specific details about the condition of the electrical box, the exposure of energized components, and the associated risk, making it comprehensive and accurate.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "5", "auditor2_clarity_label": "clear", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/001-21-20251107-02-EF1(1).jpg"}, {"sample_reason": "LOW_SCORE_FAILURE", "id": "20250714_203-01-20250714-1-EF0(1)_id", "month": "2025-07", "image_path": "images/203-01-20250714-1-EF0(1).jpg", "gt_category_id": "00", "gt_category_name": "无隐患", "gt_description": "The storage area is orderly, with tools and equipment neatly arranged. Safety measures such as a fire extinguisher box are visible.", "judge_key_objects": "tools | equipment | fire extinguisher box", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Standing water on the floor presents slip hazards, while improperly secured electrical cables and cluttered tools create electrocution and trip risks. The poor housekeeping and potential water exposure to electrical equipment pose serious safety violations.", "judge_hazard_detection_rate": "0", "judge_description_quality_score": "1", "judge_description_quality_score_norm": "0.0", "judge_final_score": "0.0", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The ground truth describes an orderly storage area with no hazards, while the predicted description incorrectly identifies multiple hazards such as standing water, cluttered tools, and improperly secured cables. This misrepresentation fails to detect the actual state of the area and introduces inaccuracies, resulting in a hazard detection rate of 0 and a very poor description quality score of 1 due to the lack of alignment with the ground truth and the absence of relevant details about the specified key objects.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "0", "auditor2_description_quality_score": "1", "auditor2_clarity_label": "ambiguous", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/203-01-20250714-1-EF0(1).jpg"}, {"sample_reason": "LOW_SCORE_FAILURE", "id": "20250704_135-01-20250704-2-EF1(1)_id", "month": "2025-07", "image_path": "images/135-01-20250704-2-EF1(1).jpg", "gt_category_id": "01", "gt_category_name": "安全管理类隐患", "gt_description": "The storage area for empty bottles lacks clear safety signage, which is crucial for ensuring proper handling and storage procedures.", "judge_key_objects": "storage area | empty bottles | signage", "judge_violation": "Lack of clear safety signage", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Acetylene (flammable gas) cylinder storage is located under an overhead structure with limited ventilation and adjacent to combustible wooden materials, creating fire and explosion hazards. The storage area also appears to lack a visible fire extinguisher nearby.", "judge_hazard_detection_rate": "0", "judge_description_quality_score": "1", "judge_description_quality_score_norm": "0.0", "judge_final_score": "0.0", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description does not address the hazard described in the ground truth, which pertains to the lack of safety signage in the storage area for empty bottles. Instead, it describes a completely different scenario involving acetylene cylinders, ventilation issues, and fire hazards. While the predicted description identifies a potential hazard, it is unrelated to the ground truth, leading to a hazard detection rate of 0. The description quality score is 1 because it fails to address the key objects (storage area, empty bottles, signage) and is entirely off-topic.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "0", "auditor2_description_quality_score": "2", "auditor2_clarity_label": "clear", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/135-01-20250704-2-EF1(1).jpg"}, {"sample_reason": "LOW_SCORE_FAILURE", "id": "20250703_029-02-20250703-1-EF1(1)_id", "month": "2025-07", "image_path": "images/029-02-20250703-1-EF1(1).jpg", "gt_category_id": "02", "gt_category_name": "文明施工类隐患", "gt_description": "The construction site is messy with uneven ground and scattered debris, posing a tripping hazard.", "judge_key_objects": "uneven ground | debris | motorbike", "judge_violation": "Messy site with tripping hazards", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "**Hazard:** Unprotected open trench/excavation in the roadway lacks proper barriers, guardrails, or warning signs, creating a fall hazard for workers and pedestrians. The exposed excavation edge is also unstable and presents a risk of trench wall collapse.", "judge_hazard_detection_rate": "0", "judge_description_quality_score": "1", "judge_description_quality_score_norm": "0.0", "judge_final_score": "0.0", "judge_reasoning_conflicts_with_gt": "True", "judge_reasoning": "The predicted description fails to detect the actual hazard described in the ground truth, which involves uneven ground and scattered debris posing a tripping hazard. Instead, it describes an entirely different hazard (unprotected open trench/excavation) that is not mentioned in the ground truth. This makes the hazard detection incorrect and the description irrelevant to the specified context, resulting in a very poor quality score.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "0", "auditor2_description_quality_score": "1", "auditor2_clarity_label": "ambiguous", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/029-02-20250703-1-EF1(1).jpg"}, {"sample_reason": "LOW_SCORE_FAILURE", "id": "20250729_134-20-20250729-2-EF1(1)_id", "month": "2025-07", "image_path": "images/134-20-20250729-2-EF1(1).jpg", "gt_category_id": "20", "gt_category_name": "高处作业类隐患", "gt_description": "The image shows an open pit without any protective barriers or warning signs, posing a risk for falls during work at height activities.", "judge_key_objects": "pit | floor | sign", "judge_violation": "Unprotected open pit", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "A metal tool or hardware left on the concrete floor presents a tripping hazard.", "judge_hazard_detection_rate": "0", "judge_description_quality_score": "1", "judge_description_quality_score_norm": "0.0", "judge_final_score": "0.0", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description fails to detect the actual hazard (an open pit without barriers or signs) and instead describes a completely unrelated hazard (a tripping hazard caused by a metal tool). This indicates a failure in hazard detection. Additionally, the description does not address any of the key objects (pit, floor, sign) specified in the ground truth, making it minimally useful and mostly incorrect.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "0", "auditor2_description_quality_score": "1", "auditor2_clarity_label": "clear", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/134-20-20250729-2-EF1(1).jpg"}, {"sample_reason": "LOW_SCORE_FAILURE", "id": "20250704_089-21-20250704-3-EF1(2)_id", "month": "2025-07", "image_path": "images/089-21-20250704-3-EF1(2).png", "gt_category_id": "21", "gt_category_name": "施工用电类隐患", "gt_description": "Exposed electrical wires are visible, creating a risk of electric shock or short circuit due to inadequate insulation and protection.", "judge_key_objects": "electrical wires | cables | floor", "judge_violation": "Exposed electrical wires", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Unsecured flexible corrugated conduit hangs loosely against wooden formwork without proper supports or fixings, creating a falling object hazard and potential entanglement risk for workers.", "judge_hazard_detection_rate": "0", "judge_description_quality_score": "2", "judge_description_quality_score_norm": "0.25", "judge_final_score": "0.125", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description fails to detect the actual hazard of exposed electrical wires, which is the key issue in the ground truth. Instead, it describes a different hazard related to unsecured conduit and entanglement risks, which is not relevant to the ground truth scenario. While the description provides some detail about the conduit and its placement, it does not address the specified objects (electrical wires) or the actual risk (electric shock or short circuit), leading to a poor alignment with the ground truth.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "0", "auditor2_description_quality_score": "2", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/089-21-20250704-3-EF1(2).png"}, {"sample_reason": "LOW_SCORE_FAILURE", "id": "20250821_017-02-20250821-1-EF0(1)_id", "month": "2025-08", "image_path": "images/017-02-20250821-1-EF0(1).jpg", "gt_category_id": "00", "gt_category_name": "无隐患", "gt_description": "The construction site is orderly, with scaffolding securely erected and covered with protective netting.", "judge_key_objects": "scaffold | netting | concrete wall", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Unprotected excavation/trench alongside the concrete wall lacks proper shoring, sloping, or cave-in protection, creating risk of soil collapse and burial for workers. The open trench also presents a trip and fall hazard at the unmarked edge.", "judge_hazard_detection_rate": "0", "judge_description_quality_score": "1", "judge_description_quality_score_norm": "0.0", "judge_final_score": "0.0", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description identifies hazards (unprotected trench, risk of soil collapse, trip and fall hazard) that are not present in the ground truth. The ground truth describes an orderly site with secure scaffolding and protective netting, indicating no hazards. The predicted description is entirely unrelated to the ground truth scenario, failing to detect the correct context or objects. Therefore, the hazard detection rate is 0, and the description quality score is 1 due to its complete irrelevance to the ground truth.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "0", "auditor2_description_quality_score": "1", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/017-02-20250821-1-EF0(1).jpg"}, {"sample_reason": "LOW_SCORE_FAILURE", "id": "20250802_020-01-20250802-2-EF1(4)_id", "month": "2025-08", "image_path": "images/020-01-20250802-2-EF1(4).jpg", "gt_category_id": "01", "gt_category_name": "安全管理类隐患", "gt_description": "The fire extinguisher is missing proper signage indicating its purpose and instructions for use, which is a safety management issue.", "judge_key_objects": "fire extinguisher | hose | frame", "judge_violation": "No signage", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "No hazard is evident; the wheeled fire extinguisher is properly secured in its frame and positioned against the wall with adequate access for emergency use.", "judge_hazard_detection_rate": "0", "judge_description_quality_score": "2", "judge_description_quality_score_norm": "0.25", "judge_final_score": "0.125", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description fails to detect the hazard described in the ground truth, which is the missing signage for the fire extinguisher. While it provides some details about the fire extinguisher's physical placement and accessibility, it overlooks the critical safety management issue related to signage. This results in a failure to identify the hazard and a poor description quality due to the omission of key aspects of the ground truth.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "0", "auditor2_description_quality_score": "3", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/020-01-20250802-2-EF1(4).jpg"}, {"sample_reason": "LOW_SCORE_FAILURE", "id": "20250805_076-02-20250805-1-EF1(6)_id", "month": "2025-08", "image_path": "images/076-02-20250805-1-EF1(6).jpg", "gt_category_id": "02", "gt_category_name": "文明施工类隐患", "gt_description": "The construction site is messy with scattered metal rods protruding through the barrier, posing a tripping and injury hazard.", "judge_key_objects": "barrier | metal rods | ground", "judge_violation": "Messy environment with protruding metal rods", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Discarded cigarette butt on the asphalt poses a fire hazard risk on the construction site.", "judge_hazard_detection_rate": "0", "judge_description_quality_score": "1", "judge_description_quality_score_norm": "0.0", "judge_final_score": "0.0", "judge_reasoning_conflicts_with_gt": "True", "judge_reasoning": "The predicted description fails to detect the actual hazard described in the ground truth, which involves metal rods protruding through a barrier and posing a tripping and injury hazard. Instead, it introduces an unrelated hazard (fire risk from a cigarette butt) that is not mentioned in the ground truth. This makes the hazard detection incorrect. Additionally, the description quality is very poor as it does not address any of the key objects (barrier, metal rods, ground) or the actual hazard, and instead focuses on an irrelevant scenario.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "0", "auditor2_description_quality_score": "2", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/076-02-20250805-1-EF1(6).jpg"}, {"sample_reason": "LOW_SCORE_FAILURE", "id": "20250916_081-10-20250916-1-EF0(1)_id", "month": "2025-09", "image_path": "images/081-10-20250916-1-EF0(1).jpg", "gt_category_id": "00", "gt_category_name": "无隐患", "gt_description": "The area appears orderly with no visible construction activity or hazards. The surroundings are clear and well-maintained.", "judge_key_objects": "building | road | railway", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Unprotected roof edge where suspension ropes are rigged presents a severe fall hazard to workers accessing or operating on the lines, as no guardrails or edge protection barriers are visible. Personnel at this elevated location risk falling from height due to the absent perimeter fall protection.", "judge_hazard_detection_rate": "0", "judge_description_quality_score": "1", "judge_description_quality_score_norm": "0.0", "judge_final_score": "0.0", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The ground truth specifies that there are no hazards present, while the predicted description incorrectly identifies a severe fall hazard. This results in a hazard detection rate of 0. Additionally, the predicted description is entirely unrelated to the ground truth context, discussing an unprotected roof edge and fall hazards that do not exist in the described scene. Therefore, the description quality score is 1, as it provides minimal useful or accurate information.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "0", "auditor2_description_quality_score": "1", "auditor2_clarity_label": "clear", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/081-10-20250916-1-EF0(1).jpg"}, {"sample_reason": "LOW_SCORE_FAILURE", "id": "20251101_001-21-20251101-01-EF0(1)_id", "month": "2025-11", "image_path": "images/001-21-20251101-01-EF0(1).jpg", "gt_category_id": "00", "gt_category_name": "无隐患", "gt_description": "The construction site appears orderly with no visible hazards. The ground is clear and well-maintained.", "judge_key_objects": "ground | concrete", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Loose stones and debris scattered across the uneven surface create a tripping hazard for workers.", "judge_hazard_detection_rate": "0", "judge_description_quality_score": "2", "judge_description_quality_score_norm": "0.25", "judge_final_score": "0.125", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description incorrectly identifies a hazard (loose stones and debris) when the ground truth specifies that the site is orderly and well-maintained with no visible hazards. While the prediction provides specific details about potential hazards, these details are inaccurate in the context of the ground truth, leading to a poor description quality score.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "0", "auditor2_description_quality_score": "2", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/001-21-20251101-01-EF0(1).jpg"}, {"sample_reason": "LOW_SCORE_FAILURE", "id": "20251107_126-01-20251107-1-EF1(8)_id", "month": "2025-11", "image_path": "images/126-01-20251107-1-EF1(8).jpg", "gt_category_id": "01", "gt_category_name": "安全管理类隐患", "gt_description": "The construction site is orderly. Workers are wearing helmets and safety vests, and guardrails are in place around the stairs.", "judge_key_objects": "worker | helmet | safety vest | guardrail | stairs", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Loose electrical cables lying across the concrete walkway create a trip hazard for workers walking in the area.", "judge_hazard_detection_rate": "0", "judge_description_quality_score": "2", "judge_description_quality_score_norm": "0.25", "judge_final_score": "0.125", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The ground truth description indicates that the construction site is orderly and compliant with safety measures, meaning no hazards are present. However, the predicted description incorrectly identifies a hazard (loose electrical cables creating a trip hazard), which does not align with the ground truth. While the predicted description provides specific details about the supposed hazard, it is irrelevant to the actual situation described in the ground truth, leading to a low score for description quality.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "0", "auditor2_description_quality_score": "2", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/126-01-20251107-1-EF1(8).jpg"}, {"sample_reason": "LOW_SCORE_FAILURE", "id": "20251112_016-02-20251112-2-EF1(8)_id", "month": "2025-11", "image_path": "images/016-02-20251112-2-EF1(8).jpg", "gt_category_id": "02", "gt_category_name": "文明施工类隐患", "gt_description": "The construction site is orderly with materials neatly stacked and secured.", "judge_key_objects": "stacked materials | secured items", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Unsecured heavy construction materials and steel beams are stored on the roadside immediately adjacent to active traffic, creating tripping hazards and posing a risk of falling objects onto the roadway.", "judge_hazard_detection_rate": "0", "judge_description_quality_score": "1", "judge_description_quality_score_norm": "0.0", "judge_final_score": "0.0", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The ground truth describes an orderly and safe construction site with materials neatly stacked and secured, indicating no hazard. However, the predicted description incorrectly identifies hazards such as unsecured materials and tripping risks, which are not present in the ground truth. This results in a hazard detection rate of 0. Additionally, the predicted description is entirely inconsistent with the ground truth, providing inaccurate and misleading information, which warrants a description quality score of 1.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "0", "auditor2_description_quality_score": "2", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/016-02-20251112-2-EF1(8).jpg"}, {"sample_reason": "LOW_SCORE_FAILURE", "id": "20251106_008-20-20251106-2-EF1(6)_id", "month": "2025-11", "image_path": "images/008-20-20251106-2-EF1(6).jpg", "gt_category_id": "20", "gt_category_name": "高处作业类隐患", "gt_description": "The construction site is orderly. A worker is wearing a helmet and the scaffolding is securely erected.", "judge_key_objects": "worker | helmet | scaffolding", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Worker on the elevated narrow concrete wall lacks fall protection (guardrails or personal fall arrest system/harness), creating a serious risk of falling into the deep excavation below. Additionally, the makeshift scaffolding structure appears incomplete and lacks proper guardrails and secure planking.", "judge_hazard_detection_rate": "0", "judge_description_quality_score": "2", "judge_description_quality_score_norm": "0.25", "judge_final_score": "0.125", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description incorrectly identifies hazards that are not present in the ground truth. The ground truth specifies an orderly site with a worker wearing a helmet and securely erected scaffolding, indicating no hazards. However, the prediction describes a worker lacking fall protection and makeshift scaffolding, which contradicts the ground truth. While the prediction provides detailed descriptions, these details are inaccurate based on the ground truth, leading to a low score for description quality.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "0", "auditor2_description_quality_score": "2", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/008-20-20251106-2-EF1(6).jpg"}, {"sample_reason": "LOW_SCORE_FAILURE", "id": "20251112_135-21-20251112-2-EF1(3)_id", "month": "2025-11", "image_path": "images/135-21-20251112-2-EF1(3).jpg", "gt_category_id": "21", "gt_category_name": "施工用电类隐患", "gt_description": "The construction site is orderly with visible protective barriers in place.", "judge_key_objects": "protective barrier | mud | cables", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Electrical cables are submerged in or laying across muddy water and wet ground in the excavation, creating a serious electrocution hazard. This violates electrical safety standards that require temporary power to be elevated and protected from water contact.", "judge_hazard_detection_rate": "0", "judge_description_quality_score": "1", "judge_description_quality_score_norm": "0.0", "judge_final_score": "0.0", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description incorrectly identifies a hazard (electrocution risk due to cables in muddy water) when the ground truth specifies an orderly site with protective barriers and no mention of hazards. This results in a hazard detection rate of 0. Additionally, the predicted description does not align with the ground truth context or key objects, making it irrelevant and inaccurate, warranting a description quality score of 1.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "0", "auditor2_description_quality_score": "2", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/135-21-20251112-2-EF1(3).jpg"}, {"sample_reason": "LOW_SCORE_FAILURE", "id": "20251106_094-22-20251106-3-EF1(8)_id", "month": "2025-11", "image_path": "images/094-22-20251106-3-EF1(8).jpg", "gt_category_id": "22", "gt_category_name": "钢结构施工类隐患", "gt_description": "The construction site is orderly with safety nets securely in place around the perimeter. The metal framework appears well-constructed and stable.", "judge_key_objects": "safety net | metal framework", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "**Hazard:** Damaged or collapsed safety netting at roof elevation fails to provide adequate fall protection, exposing workers to serious fall hazards from height.\n\n**Specific Issue:** The white safety netting between support posts is visibly sagging, torn, or collapsed, rendering it incapable of arresting falls or catching falling debris as intended.", "judge_hazard_detection_rate": "0", "judge_description_quality_score": "2", "judge_description_quality_score_norm": "0.25", "judge_final_score": "0.125", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The ground truth description indicates no hazard, as the safety nets are securely in place and the metal framework is stable. However, the predicted description incorrectly identifies a hazard, claiming damaged or collapsed safety netting at roof elevation. While the predicted description provides specific details about the supposed issue, it is inaccurate in the context of the ground truth, leading to a poor score for description quality and a failure in hazard detection.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "0", "auditor2_description_quality_score": "2", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/094-22-20251106-3-EF1(8).jpg"}, {"sample_reason": "MID_SCORE_BORDERLINE", "id": "20250702_016-01-20250702-1-EF1(4)_id", "month": "2025-07", "image_path": "images/016-01-20250702-1-EF1(4).jpg", "gt_category_id": "01", "gt_category_name": "安全管理类隐患", "gt_description": "The power box lacks clear safety signage, and the cables are disorganized, posing a tripping hazard and potential electrical safety risk.", "judge_key_objects": "power box | cables | ground", "judge_violation": "No signage and messy cables", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "A tensioned guy wire is stretched across the ground at ankle height without visibility markers or protection, creating a trip hazard. Additionally, coiled electrical cables are left on the ground nearby, further obstructing the walkway and increasing the risk of trips and falls.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "3", "judge_description_quality_score_norm": "0.5", "judge_final_score": "0.75", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies that hazards exist, satisfying the hazard detection requirement. However, it does not mention the power box, which is a key object in the ground truth. While it identifies cables as a hazard, it introduces an unrelated hazard (guy wire) that is not part of the ground truth. The description provides some detail but lacks alignment with the specified key objects and context, resulting in a fair score of 3 for description quality.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "3", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/016-01-20250702-1-EF1(4).jpg"}, {"sample_reason": "MID_SCORE_BORDERLINE", "id": "20250708_094-02-20250708-2-EF1(9)_id", "month": "2025-07", "image_path": "images/094-02-20250708-2-EF1(9).jpg", "gt_category_id": "02", "gt_category_name": "文明施工类隐患", "gt_description": "The construction site is messy with scattered cables and equipment, posing a tripping hazard and obstructing safe movement in the area.", "judge_key_objects": "power box | fire extinguisher | cables | barrier", "judge_violation": "Messy environment", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "**Hazard:** Fire extinguisher is improperly placed directly on the ground without proper wall mounting or a dedicated stand, risking it being knocked over, damaged, or inaccessible during an emergency.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "2", "judge_description_quality_score_norm": "0.25", "judge_final_score": "0.625", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description identifies a hazard (improperly placed fire extinguisher), which satisfies the hazard detection requirement. However, it does not address the key objects or the specific hazard described in the ground truth (scattered cables and equipment causing tripping hazards). The description is specific to the fire extinguisher but is irrelevant to the ground truth hazard, leading to a low quality score due to significant inaccuracies and lack of alignment with the ground truth.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "3", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/094-02-20250708-2-EF1(9).jpg"}, {"sample_reason": "MID_SCORE_BORDERLINE", "id": "20250707_079-03-20250707-1-EF1(1)_id", "month": "2025-07", "image_path": "images/079-03-20250707-1-EF1(1).jpg", "gt_category_id": "03", "gt_category_name": "扣件式钢管脚手架类隐患", "gt_description": "The fastener-style steel pipe scaffolding is improperly secured with missing or loose fasteners, and the surrounding area is cluttered with debris, posing a tripping hazard.", "judge_key_objects": "scaffold | fasteners | debris | pipes", "judge_violation": "Improperly secured scaffolding and cluttered environment", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Unprotected excavation/opening in the foreground poses a serious fall hazard, and the scaffolding lacks proper base plates or sole boards on uneven ground, creating instability risks. Scattered debris and poor housekeeping throughout the work area present additional trip hazards.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "3", "judge_description_quality_score_norm": "0.5", "judge_final_score": "0.75", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies that hazards exist, fulfilling the hazard detection requirement. However, it does not accurately describe the specific issues with the fastener-style steel pipe scaffolding (missing or loose fasteners) as mentioned in the ground truth. Instead, it introduces unrelated hazards like unprotected excavation and lack of base plates or sole boards, which are not part of the ground truth. While it does mention scattered debris and trip hazards, the description lacks focus on the key objects (scaffold, fasteners, pipes) and includes inaccuracies, leading to a 'Fair' quality score of 3.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "4", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/079-03-20250707-1-EF1(1).jpg"}, {"sample_reason": "MID_SCORE_BORDERLINE", "id": "20250707_241-06-20250707-2-EF1(1)_id", "month": "2025-07", "image_path": "images/241-06-20250707-2-EF1(1).jpg", "gt_category_id": "06", "gt_category_name": "承插型盘扣式钢管脚手架类隐患", "gt_description": "The scaffolding lacks proper toe-boards and has unsecured cables, posing a risk of falling objects and tripping hazards.", "judge_key_objects": "scaffold | cables | toe-boards", "judge_violation": "Missing toe-boards and unsecured cables", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Unsecured temporary fluorescent light fixtures are improperly resting on scaffold poles without proper mounting brackets. Loose electrical cables are coiled and left unmanaged on platform edges, creating trip and entanglement hazards.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "3", "judge_description_quality_score_norm": "0.5", "judge_final_score": "0.75", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies that hazards exist, fulfilling the hazard detection requirement. However, it does not mention the lack of toe-boards, which is a key aspect of the ground truth description. Instead, it introduces unrelated hazards involving fluorescent light fixtures and electrical cables. While the description provides specific details about these hazards, it diverges from the key objects and violations specified in the ground truth, resulting in a fair score for description quality.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "3", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/241-06-20250707-2-EF1(1).jpg"}, {"sample_reason": "MID_SCORE_BORDERLINE", "id": "20250719_093-09-20250719-3-EF1(2)_id", "month": "2025-07", "image_path": "images/093-09-20250719-3-EF1(2).jpg", "gt_category_id": "09", "gt_category_name": "附着式升降脚手架类隐患", "gt_description": "The attached climbing scaffold appears to have debris and uneven surfaces, which can lead to instability and potential hazards for workers using the scaffold.", "judge_key_objects": "scaffold | debris | wall", "judge_violation": "Unstable and messy environment", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Unprotected gap exists between the scaffold platform and concrete wall, creating a fall hazard for workers and risk of falling objects.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "3", "judge_description_quality_score_norm": "0.5", "judge_final_score": "0.75", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies the existence of a hazard, fulfilling the hazard detection criterion. However, it does not address the debris or uneven surfaces mentioned in the ground truth and instead introduces a different hazard (unprotected gap). While the description is clear and specific about the gap hazard, it diverges from the ground truth focus, resulting in a fair score for description quality due to lack of alignment and missing key elements.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "3", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/093-09-20250719-3-EF1(2).jpg"}, {"sample_reason": "MID_SCORE_BORDERLINE", "id": "20250726_210-20-20250726-3-EF1(7)_id", "month": "2025-07", "image_path": "images/210-20-20250726-3-EF1(7).jpg", "gt_category_id": "20", "gt_category_name": "高处作业类隐患", "gt_description": "The balcony railings appear to be inadequately secured with temporary coverings, posing a risk of falling from height.", "judge_key_objects": "balcony | railings | temporary coverings", "judge_violation": "Inadequately secured balcony railings", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Unprotected window opening at height with missing glass pane creates a serious fall hazard to adjacent lower levels. The lack of temporary guardrails, barriers, or warning signs presents an immediate risk of personnel falling from the elevated opening.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "2", "judge_description_quality_score_norm": "0.25", "judge_final_score": "0.625", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies the presence of a fall hazard, so it scores 1 for hazard detection. However, it inaccurately describes the key objects and context. The ground truth specifies balcony railings with temporary coverings, while the prediction focuses on an unprotected window opening with missing glass panes. This mismatch in key objects and context significantly reduces the description's quality, resulting in a score of 2 for description quality.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "2", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/210-20-20250726-3-EF1(7).jpg"}, {"sample_reason": "MID_SCORE_BORDERLINE", "id": "20250711_063-21-20250711-02-EF1(9)_id", "month": "2025-07", "image_path": "images/063-21-20250711-02-EF1(9).jpg", "gt_category_id": "21", "gt_category_name": "施工用电类隐患", "gt_description": "The power cable is improperly laid across the floor, creating a tripping hazard and potential electrical safety issue due to exposure and lack of protection.", "judge_key_objects": "power cable | floor | door", "judge_violation": "Improperly laid power cable", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Electrical extension cord running across the floor creates a trip hazard, and poor housekeeping with scattered debris and an open container of sharp tile fragments increases the risk of trips and lacerations.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "3", "judge_description_quality_score_norm": "0.5", "judge_final_score": "0.75", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies the existence of a hazard, specifically mentioning the electrical extension cord running across the floor as a trip hazard. However, it introduces additional hazards (scattered debris and sharp tile fragments) that are not part of the ground truth description, and it omits the electrical safety issue related to exposure and lack of protection. While the main issue is identified, the description lacks accuracy and specificity regarding the key objects and context outlined in the ground truth.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "4", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/063-21-20250711-02-EF1(9).jpg"}, {"sample_reason": "MID_SCORE_BORDERLINE", "id": "20250822_011-01-20250822-2-EF1(1)_id", "month": "2025-08", "image_path": "images/011-01-20250822-2-EF1(1).jpg", "gt_category_id": "01", "gt_category_name": "安全管理类隐患", "gt_description": "The construction site entrance lacks clear and visible safety signage, which is essential for informing workers and visitors of potential hazards.", "judge_key_objects": "construction site entrance | gate | signage", "judge_violation": "Missing or unclear safety signage", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "The metal gate panel on the right side is severely corroded and structurally deteriorated, posing a risk of collapse and sharp edge injuries while potentially compromising site perimeter security.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "2", "judge_description_quality_score_norm": "0.25", "judge_final_score": "0.625", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies a hazard, so the hazard detection rate is 1. However, the description focuses on the gate's structural issues and does not address the lack of safety signage at the construction site entrance, which is the key hazard in the ground truth. While it provides specific details about the gate, it fails to align with the key objects and context specified in the ground truth, leading to a low description quality score of 2.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "0", "auditor2_description_quality_score": "2", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/011-01-20250822-2-EF1(1).jpg"}, {"sample_reason": "MID_SCORE_BORDERLINE", "id": "20250801_060-02-20250801-1-EF1(5)_id", "month": "2025-08", "image_path": "images/060-02-20250801-1-EF1(5).jpg", "gt_category_id": "02", "gt_category_name": "文明施工类隐患", "gt_description": "The construction site is messy with wet concrete spread unevenly on the ground, creating a slip hazard and obstructing safe movement.", "judge_key_objects": "wet concrete | shovel | bucket | pillar", "judge_violation": "Messy environment", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "An unprotected floor opening poses a serious fall hazard to workers. The surrounding wet concrete creates slippery conditions that increase the risk of personnel stumbling into the unguarded hole.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "3", "judge_description_quality_score_norm": "0.5", "judge_final_score": "0.75", "judge_reasoning_conflicts_with_gt": "True", "judge_reasoning": "The predicted description correctly identifies the presence of a hazard, specifically mentioning slippery conditions caused by wet concrete. However, it introduces an unprotected floor opening that is not mentioned in the ground truth, which is a significant deviation. Additionally, it fails to mention key objects like the shovel, bucket, and pillar, reducing the accuracy and comprehensiveness of the description.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "3", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/060-02-20250801-1-EF1(5).jpg"}, {"sample_reason": "MID_SCORE_BORDERLINE", "id": "20250803_089-20-20250803-1-EF1(1)_id", "month": "2025-08", "image_path": "images/089-20-20250803-1-EF1(1).png", "gt_category_id": "20", "gt_category_name": "高处作业类隐患", "gt_description": "The scaffold lacks proper guardrails and toe-boards, posing a risk of falling from height.", "judge_key_objects": "scaffold | guardrails | toe-boards", "judge_violation": "Missing guardrails and toe-boards", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Unprotected open edge at height presents a serious fall hazard, as the upper concrete slab lacks guardrails, safety nets, or cover protection to prevent workers from falling.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "3", "judge_description_quality_score_norm": "0.5", "judge_final_score": "0.75", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies the existence of a fall hazard, satisfying the hazard detection requirement. However, it does not mention the scaffold, which is a key object in the ground truth. Instead, it refers to an 'upper concrete slab,' which introduces a discrepancy. While it provides some details about the lack of guardrails and other protective measures, it omits toe-boards and misidentifies the context, reducing the specificity and accuracy of the description.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "3", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/089-20-20250803-1-EF1(1).png"}, {"sample_reason": "MID_SCORE_BORDERLINE", "id": "20250802_113-21-20250802-2-EF1(6)_id", "month": "2025-08", "image_path": "images/113-21-20250802-2-EF1(6).jpg", "gt_category_id": "21", "gt_category_name": "施工用电类隐患", "gt_description": "The power box is improperly secured with exposed wires and lacks proper insulation, posing an electrical hazard.", "judge_key_objects": "power box | wires | insulation", "judge_violation": "Exposed wires and improper insulation", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "The electrical distribution box has keys inserted in the lock, allowing unauthorized personnel to access energized internal components and creating a risk of electric shock or electrocution.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "3", "judge_description_quality_score_norm": "0.5", "judge_final_score": "0.75", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies the presence of an electrical hazard, fulfilling the hazard detection criterion. However, it does not address the key objects specified in the ground truth (power box, wires, insulation) and instead introduces unrelated elements (keys in the lock and unauthorized access). While the description identifies a potential risk, it lacks alignment with the specific details of the ground truth, resulting in a fair score for description quality.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "3", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/113-21-20250802-2-EF1(6).jpg"}, {"sample_reason": "MID_SCORE_BORDERLINE", "id": "20250915_168-1-20250915-4-EF1(2)_id", "month": "2025-09", "image_path": "images/168-1-20250915-4-EF1(2).jpg", "gt_category_id": "01", "gt_category_name": "安全管理类隐患", "gt_description": "The metal plates covering a hole in the ground are inadequately secured, posing a tripping hazard and risk of falling into the hole. There is no signage indicating the danger.", "judge_key_objects": "metal plates | hole | ground", "judge_violation": "Inadequate coverage and lack of signage", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Broken plywood covers an excavation hole with a large exposed opening, creating a severe fall hazard where workers could fall through the unstable cover or the gap into the void below. The damaged temporary covering is insufficient to support weight and presents an immediate risk of injury.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "3", "judge_description_quality_score_norm": "0.5", "judge_final_score": "0.75", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies the presence of a hazard (fall hazard due to an unstable cover over a hole), meeting the hazard detection criterion. However, it inaccurately describes the key object as 'broken plywood' instead of 'metal plates,' and does not mention the lack of signage, which is a critical detail in the ground truth. While the description provides some context and details about the hazard, these inaccuracies and omissions reduce its quality.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "3", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/168-1-20250915-4-EF1(2).jpg"}, {"sample_reason": "MID_SCORE_BORDERLINE", "id": "20250911_033-2-20250911-3-EF1(1)_id", "month": "2025-09", "image_path": "images/033-2-20250911-3-EF1(1).jpg", "gt_category_id": "02", "gt_category_name": "文明施工类隐患", "gt_description": "The construction site floor is cluttered with scattered debris and materials, creating a tripping hazard and an unsafe working environment.", "judge_key_objects": "floor | debris | materials", "judge_violation": "Messy environment", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Multiple vertical rebar bars protruding from the concrete floor present severe impalement hazards to workers. Lumber and materials scattered on the walking surface also create trip hazards.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "3", "judge_description_quality_score_norm": "0.5", "judge_final_score": "0.75", "judge_reasoning_conflicts_with_gt": "True", "judge_reasoning": "The predicted description correctly identifies that hazards exist, meeting the hazard detection requirement. However, it introduces an additional hazard (impalement from rebar) not mentioned in the ground truth, which deviates from the specified focus on floor clutter, debris, and materials. While it does mention trip hazards caused by scattered lumber and materials, the description lacks alignment with the ground truth's emphasis on the unsafe working environment caused by floor clutter. This results in a fair score for description quality due to partial accuracy and added, unrelated details.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "3", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/033-2-20250911-3-EF1(1).jpg"}, {"sample_reason": "MID_SCORE_BORDERLINE", "id": "20250918_081-10-20250918-1-EF1(9)_id", "month": "2025-09", "image_path": "images/081-10-20250918-1-EF1(9).jpg", "gt_category_id": "10", "gt_category_name": "高处作业吊篮类隐患", "gt_description": "The suspended platform is missing proper safety barriers and appears to have unsecured materials, posing a risk of falling objects and inadequate fall protection.", "judge_key_objects": "suspended platform | scaffold | safety barriers | materials", "judge_violation": "Missing safety barriers and unsecured materials", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "**Unprotected concrete edge at height lacks guardrails or safety barriers, creating a serious fall hazard.**", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "2", "judge_description_quality_score_norm": "0.25", "judge_final_score": "0.625", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies that a hazard exists, so the hazard detection rate is 1. However, the description focuses on an unprotected concrete edge rather than the suspended platform mentioned in the ground truth. It fails to address key objects like the suspended platform, scaffold, unsecured materials, and safety barriers specific to the platform. The description is vague and does not align well with the ground truth, leading to a low description quality score of 2.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "2", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/081-10-20250918-1-EF1(9).jpg"}, {"sample_reason": "MID_SCORE_BORDERLINE", "id": "20250919_132-20-20250918-4-EF1(9)_id", "month": "2025-09", "image_path": "images/132-20-20250918-4-EF1(9).jpg", "gt_category_id": "20", "gt_category_name": "高处作业类隐患", "gt_description": "The working platform is unstable due to unsecured and uneven boards, posing a risk of falling.", "judge_key_objects": "platform | boards | wall", "judge_violation": "Unstable working platform", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Unsecured plywood boards scattered across the floor create a trip hazard. The cluttered walkway with uneven surfaces and debris increases the risk of slips, trips, and falls.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "3", "judge_description_quality_score_norm": "0.5", "judge_final_score": "0.75", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies that a hazard exists, so it scores 1 for hazard detection. However, it does not mention the platform or wall, which are key objects in the ground truth description. While it identifies unsecured boards and uneven surfaces, it focuses on trip hazards rather than the instability of the platform and the risk of falling. This lack of alignment with the ground truth reduces the description quality to 'Fair' (3).", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "3", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/132-20-20250918-4-EF1(9).jpg"}, {"sample_reason": "NO_HAZARD_CONFLICT", "id": "20250702_194-02-20250702-1-EF0(1)_id", "month": "2025-07", "image_path": "images/194-02-20250702-1-EF0(1).jpg", "gt_category_id": "00", "gt_category_name": "无隐患", "gt_description": "The construction site is orderly with materials neatly stacked and barriers in place.", "judge_key_objects": "materials | barriers | road", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "**Hazard:** Unprotected pallets of construction materials stored in an active traffic lane create a vehicle collision hazard, lacking proper barriers, warning signage, or high-visibility markings.\n\n**Alternative (if focusing on the worker):** A worker in non-high-visibility clothing is positioned near an active roadway with unprotected construction materials stored in the travel lane.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "5", "judge_description_quality_score_norm": "1.0", "judge_final_score": "1.0", "judge_reasoning_conflicts_with_gt": "True", "judge_reasoning": "The predicted description correctly identifies a hazard that is not mentioned in the ground truth, specifically the unprotected pallets of construction materials stored in an active traffic lane, which creates a vehicle collision hazard. It provides comprehensive details about the objects involved (pallets, barriers, signage, high-visibility markings), violations (lack of barriers and warning signage), and the context (active traffic lane). This level of specificity and accuracy warrants the highest score for description quality.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "0", "auditor2_description_quality_score": "3", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/194-02-20250702-1-EF0(1).jpg"}, {"sample_reason": "NO_HAZARD_CONFLICT", "id": "20250703_197-02-20250703-1-EF0(4)_id", "month": "2025-07", "image_path": "images/197-02-20250703-1-EF0(4).jpg", "gt_category_id": "00", "gt_category_name": "无隐患", "gt_description": "The construction site is orderly. A worker is wearing a helmet and a safety vest, and the area appears well-maintained.", "judge_key_objects": "worker | helmet | excavator | safety vest", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "**Hazard:** Excavator operating on the unprotected edge of a deep excavation while a worker is present at the bottom of the pit, exposing the worker to struck-by hazards from falling materials or equipment and potential soil collapse.\n\n**Key violations:** Heavy equipment is positioned too close to the excavation edge without adequate setback distance, and the worker is working below active equipment operations.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "5", "judge_description_quality_score_norm": "1.0", "judge_final_score": "1.0", "judge_reasoning_conflicts_with_gt": "True", "judge_reasoning": "The predicted description correctly identifies a hazard that is not mentioned in the ground truth, which inaccurately states that the site is orderly and safe. The prediction provides a detailed and accurate account of the hazard, including the presence of an excavator operating near the edge of a deep excavation and a worker at the bottom of the pit, exposing them to struck-by hazards and potential soil collapse. It also specifies key violations, such as inadequate setback distance and unsafe worker positioning. This level of detail and specificity warrants a perfect score for description quality.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "5", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/197-02-20250703-1-EF0(4).jpg"}, {"sample_reason": "NO_HAZARD_CONFLICT", "id": "20250723_008-02-20250723-2-EF0(1)_id", "month": "2025-07", "image_path": "images/008-02-20250723-2-EF0(1).jpg", "gt_category_id": "00", "gt_category_name": "无隐患", "gt_description": "The construction site is orderly, with materials neatly arranged and barriers in place to ensure safety.", "judge_key_objects": "materials | barriers | pipes", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Open excavation/trench lacks proper shoring, sloping, or guardrails, creating serious cave-in and fall hazards for personnel working on the narrow adjacent walkway. Electrical cables running near standing water in the trench present additional electrocution risks.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "5", "judge_description_quality_score_norm": "1.0", "judge_final_score": "1.0", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies the presence of hazards, which the ground truth does not mention. It provides a detailed and specific account of the hazards, including the lack of proper shoring, sloping, or guardrails for the trench, as well as the electrocution risks from electrical cables near standing water. This level of detail and accuracy warrants a high score for description quality.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "5", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/008-02-20250723-2-EF0(1).jpg"}, {"sample_reason": "NO_HAZARD_CONFLICT", "id": "20250813_210-20-20250813-2-EF0(1)_id", "month": "2025-08", "image_path": "images/210-20-20250813-2-EF0(1).jpg", "gt_category_id": "00", "gt_category_name": "无隐患", "gt_description": "The construction site is orderly, with scaffolding securely erected and safety measures in place.", "judge_key_objects": "scaffold | guardrails", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "The scaffolding platform lacks required guardrails, mid-rails, and toe boards on open edges, exposing workers to a severe fall hazard; additionally, the wire mesh surface is an improper substitute for solid scaffold planks.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "5", "judge_description_quality_score_norm": "1.0", "judge_final_score": "1.0", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies the presence of a hazard, which the ground truth does not explicitly mention. It provides a detailed and accurate account of the issues with the scaffolding, including the absence of guardrails, mid-rails, and toe boards, as well as the improper use of wire mesh instead of solid scaffold planks. This level of specificity and accuracy warrants a perfect score for description quality.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "5", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/210-20-20250813-2-EF0(1).jpg"}, {"sample_reason": "NO_HAZARD_CONFLICT", "id": "20250825_093-02-20250825-1-EF0(1)_id", "month": "2025-08", "image_path": "images/093-02-20250825-1-EF0(1).jpg", "gt_category_id": "00", "gt_category_name": "无隐患", "gt_description": "The construction site is orderly with safety barriers in place and a clearly marked fire hydrant.", "judge_key_objects": "fire hydrant | safety barrier | construction materials", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "There is no hazard. The fire hydrant cabinet is properly installed, clearly marked with warning stripes on the base, and remains fully accessible for emergency use.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "4", "judge_description_quality_score_norm": "0.75", "judge_final_score": "0.875", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies that there is no hazard, aligning with the ground truth. It provides specific details about the fire hydrant, including its proper installation, clear marking, and accessibility, which are accurate and relevant. However, it does not mention the safety barriers or the overall orderliness of the construction site, which are key aspects of the ground truth. This omission prevents it from achieving a perfect score for description quality.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "5", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/093-02-20250825-1-EF0(1).jpg"}, {"sample_reason": "NO_HAZARD_CONFLICT", "id": "20250829_017-02-20250829-1-EF0(1)_id", "month": "2025-08", "image_path": "images/017-02-20250829-1-EF0(1).jpg", "gt_category_id": "00", "gt_category_name": "无隐患", "gt_description": "The construction site is orderly with scaffolding securely erected and safety nets in place.", "judge_key_objects": "scaffold | safety net", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "The scaffold safety netting has visible tears and gaps, creating a struck-by hazard from falling debris. Additionally, the base of the scaffolding appears to rest directly on the ground without visible base plates or mud sills, presenting potential stability issues.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "5", "judge_description_quality_score_norm": "1.0", "judge_final_score": "1.0", "judge_reasoning_conflicts_with_gt": "True", "judge_reasoning": "The predicted description correctly identifies the presence of hazards, which contrasts with the ground truth's assertion of a safe site. It provides specific details about the scaffold safety netting having tears and gaps, creating a struck-by hazard, and highlights the absence of base plates or mud sills, which could lead to stability issues. These details are comprehensive, accurate, and contextually relevant, making the description excellent in quality.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "4", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/017-02-20250829-1-EF0(1).jpg"}, {"sample_reason": "NO_HAZARD_CONFLICT", "id": "20250904_128-30-20250904-1-EF0(1)_id", "month": "2025-09", "image_path": "images/128-30-20250904-1-EF0(1).jpg", "gt_category_id": "00", "gt_category_name": "无隐患", "gt_description": "The construction site is orderly with machinery parked securely and safety notices clearly displayed.", "judge_key_objects": "excavator | safety notice | construction site", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "No hazard is visible. The excavator is properly parked on stable ground with safety operation procedures and blind spot warning signs clearly displayed.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "4", "judge_description_quality_score_norm": "0.75", "judge_final_score": "0.875", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies that there is no hazard, aligning with the ground truth. It provides specific details about the excavator being properly parked on stable ground and mentions safety operation procedures and blind spot warning signs. However, it does not explicitly mention the construction site being orderly, which is a key aspect of the ground truth. This omission prevents it from achieving a perfect score.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "4", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/128-30-20250904-1-EF0(1).jpg"}, {"sample_reason": "NO_HAZARD_CONFLICT", "id": "20250911_093-10-20250911-1-EF0(1)_id", "month": "2025-09", "image_path": "images/093-10-20250911-1-EF0(1).jpg", "gt_category_id": "00", "gt_category_name": "无隐患", "gt_description": "The construction site is orderly with a secure rope barrier in place.", "judge_key_objects": "rope | barrier | wall", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "Lifeline routed over sharp concrete edge with makeshift chafe protection (green sleeve zip-tied to rope), risking rope abrasion, cutting, and potential failure under tension.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "5", "judge_description_quality_score_norm": "1.0", "judge_final_score": "1.0", "judge_reasoning_conflicts_with_gt": "True", "judge_reasoning": "The predicted description correctly identifies a hazard (rope abrasion and potential failure under tension), which is not mentioned in the ground truth. The description is highly detailed, specifying the lifeline, its routing over a sharp edge, the makeshift chafe protection, and the associated risks. It provides comprehensive and accurate information about the objects and context, making it an excellent description.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "0", "auditor2_description_quality_score": "3", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/093-10-20250911-1-EF0(1).jpg"}, {"sample_reason": "NO_HAZARD_CONFLICT", "id": "20250915_070-01-20250915-2-EF0(1)_id", "month": "2025-09", "image_path": "images/070-01-20250915-2-EF0(1).jpg", "gt_category_id": "00", "gt_category_name": "无隐患", "gt_description": "The fire safety equipment is neatly organized within the cabinet, indicating a compliant setup.", "judge_key_objects": "fire hose | cabinet | valve", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "The fire hose cabinet is missing its protective door, exposing the equipment to construction dust, debris, and potential damage. The hose is also improperly stored and appears contaminated, which could compromise fire emergency response capabilities.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "5", "judge_description_quality_score_norm": "1.0", "judge_final_score": "1.0", "judge_reasoning_conflicts_with_gt": "True", "judge_reasoning": "The predicted description correctly identifies a hazard that was not mentioned in the ground truth, specifically the missing protective door, improper storage, and contamination of the fire hose. It provides comprehensive, accurate, and specific details about the condition of the fire hose cabinet and its components, including the potential risks to fire emergency response capabilities. This level of detail and accuracy warrants a perfect score for description quality.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "0", "auditor2_description_quality_score": "5", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/070-01-20250915-2-EF0(1).jpg"}, {"sample_reason": "NO_HAZARD_CONFLICT", "id": "20251004_001-21-20251004-02-EF0(1)_id", "month": "2025-10", "image_path": "images/001-21-20251004-02-EF0(1).jpg", "gt_category_id": "00", "gt_category_name": "无隐患", "gt_description": "The construction site is orderly with a securely placed electrical box and clear signage indicating electrical hazard.", "judge_key_objects": "electrical box | signage | ground", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "The temporary electrical distribution box is positioned on wet, muddy ground adjacent to a drainage ditch, creating a serious electrocution hazard due to the risk of water contact with energized components. Additionally, the unsecured cables running along the damp ground may present trip and shock hazards.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "5", "judge_description_quality_score_norm": "1.0", "judge_final_score": "1.0", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies the presence of a hazard, which is consistent with the ground truth. It provides a detailed and specific account of the situation, including the condition of the electrical box, the surrounding environment (wet, muddy ground near a drainage ditch), and the associated risks (electrocution, trip, and shock hazards). This level of detail exceeds the ground truth in specificity and context, making it an excellent description.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "5", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/001-21-20251004-02-EF0(1).jpg"}, {"sample_reason": "NO_HAZARD_CONFLICT", "id": "20251010_194-27-20251010-2-EF0(1)_id", "month": "2025-10", "image_path": "images/194-27-20251010-2-EF0(1).jpg", "gt_category_id": "00", "gt_category_name": "无隐患", "gt_description": "The construction site is orderly with materials neatly stacked and barriers in place to ensure safety.", "judge_key_objects": "pipes | barriers | signage", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "An excavation is dangerously covered by an unstable concrete slab supported by broken blocks, creating a severe fall-through hazard. Additionally, concrete pipes are improperly stacked without chocking or securing near the roadway, posing a rollover risk to workers and passing vehicles.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "5", "judge_description_quality_score_norm": "1.0", "judge_final_score": "1.0", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies the presence of hazards, which the ground truth does not mention. It provides a detailed and specific account of the hazards, including the unstable concrete slab over the excavation and improperly stacked concrete pipes. These details are comprehensive, accurate, and highlight specific safety violations, making the description excellent in quality.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "0", "auditor2_description_quality_score": "5", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/194-27-20251010-2-EF0(1).jpg"}, {"sample_reason": "NO_HAZARD_CONFLICT", "id": "20251016_022-01-20251016-1-EF0(1)_id", "month": "2025-10", "image_path": "images/022-01-20251016-1-EF0(1).jpg", "gt_category_id": "00", "gt_category_name": "无隐患", "gt_description": "The construction site is orderly with fire extinguishers properly stored in a designated area.", "judge_key_objects": "fire extinguisher | storage area", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "The fire extinguishers are obstructed by a wooden board fixed across the enclosure opening, blocking immediate access required for emergency use. Fire extinguishers must be readily accessible without removing barriers or obstacles.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "5", "judge_description_quality_score_norm": "1.0", "judge_final_score": "1.0", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies a hazard (obstructed fire extinguishers) when the ground truth indicates no hazard exists. It provides a comprehensive and specific explanation of the issue, including the obstruction caused by a wooden board and the importance of immediate access in emergencies. The description is accurate, detailed, and contextually relevant, meeting all criteria for an excellent score.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "0", "auditor2_description_quality_score": "5", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/022-01-20251016-1-EF0(1).jpg"}, {"sample_reason": "NO_HAZARD_CONFLICT", "id": "20251102_078-02-20251102-1-EF0(1)_id", "month": "2025-11", "image_path": "images/078-02-20251102-1-EF0(1).jpg", "gt_category_id": "00", "gt_category_name": "无隐患", "gt_description": "The construction site is orderly, with fire extinguishers properly placed next to a fire sand box.", "judge_key_objects": "fire extinguisher | fire sand box", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "The fire extinguishers are heavily covered in construction dust and debris, indicating a lack of regular inspection and maintenance, which may render them inoperable or difficult to locate during a fire emergency.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "4", "judge_description_quality_score_norm": "0.75", "judge_final_score": "0.875", "judge_reasoning_conflicts_with_gt": "True", "judge_reasoning": "The predicted description correctly identifies a hazard (fire extinguishers covered in dust and debris, potentially rendering them inoperable), which is not mentioned in the ground truth. While the ground truth implies no hazard exists, the prediction provides a plausible and detailed hazard scenario. The description is mostly accurate and specific, but it diverges from the ground truth's context, which slightly reduces its alignment and quality.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "0", "auditor2_description_quality_score": "4", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/078-02-20251102-1-EF0(1).jpg"}, {"sample_reason": "NO_HAZARD_CONFLICT", "id": "20251103_018-21-20251103-261-EF0(1)_id", "month": "2025-11", "image_path": "images/018-21-20251103-261-EF0(1).jpg", "gt_category_id": "00", "gt_category_name": "无隐患", "gt_description": "The area is orderly with a securely locked electrical box, indicating compliance with safety standards.", "judge_key_objects": "electrical box | lock | warning sign", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "No hazard is evident. The temporary electrical distribution box is properly secured with a padlock, displays appropriate electrical warning signage, and is elevated on a stable stand to prevent water ingress and unauthorized access.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "5", "judge_description_quality_score_norm": "1.0", "judge_final_score": "1.0", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies that no hazard exists, aligning with the ground truth. It provides a detailed and accurate account of the electrical box, including its secure locking mechanism, warning signage, and elevated placement to prevent water ingress and unauthorized access. All key objects (electrical box, lock, warning sign) are mentioned with specific details, making the description comprehensive and precise.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "5", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/018-21-20251103-261-EF0(1).jpg"}, {"sample_reason": "NO_HAZARD_CONFLICT", "id": "20251108_001-21-20251108-06-EF0(1)_id", "month": "2025-11", "image_path": "images/001-21-20251108-06-EF0(1).jpg", "gt_category_id": "00", "gt_category_name": "无隐患", "gt_description": "The area is orderly with an electrical box securely positioned on a stable surface. Safety signage is clearly visible on the box.", "judge_key_objects": "electrical box | signage | stable surface", "judge_violation": "None", "judge_regulation_ref": "GB/OSHA Construction Safety Standard", "pred_description": "No hazard is visible. The temporary electrical distribution box is properly elevated on a stand, appears to be closed and secured, and displays appropriate electrical hazard warning signage.", "judge_hazard_detection_rate": "1", "judge_description_quality_score": "5", "judge_description_quality_score_norm": "1.0", "judge_final_score": "1.0", "judge_reasoning_conflicts_with_gt": "False", "judge_reasoning": "The predicted description correctly identifies that there is no hazard present, aligning with the ground truth. It provides a comprehensive and accurate description of the electrical box, including its proper elevation, secure positioning, and the presence of safety signage. All key objects (electrical box, signage, stable surface) are addressed with specific details, meeting the criteria for an excellent description.", "auditor1_hazard_detection_rate": "", "auditor1_description_quality_score": "", "auditor1_clarity_label": "", "auditor1_notes": "", "auditor2_hazard_detection_rate": "1", "auditor2_description_quality_score": "5", "auditor2_clarity_label": "", "auditor2_notes": "", "adjudicated_hazard_detection_rate": "", "adjudicated_description_quality_score": "", "adjudicated_clarity_label": "", "adjudication_notes": "", "image_browser_path": "../../../benchmark/data/images/001-21-20251108-06-EF0(1).jpg"}];
+    const STORAGE_KEY = "p1-kimi-audit-ui-v1";
+    const rows = RAW_ROWS.map((row, idx) => ({ ...row, _idx: idx }));
+    const state = {
+      currentId: rows[0]?.id || null,
+      filterReason: "ALL",
+      filterCategory: "ALL",
+      search: "",
+      showHidden: false,
+      draft: loadDraft(),
+    };
+
+    const el = {
+      filterReason: document.getElementById("filterReason"),
+      filterCategory: document.getElementById("filterCategory"),
+      searchBox: document.getElementById("searchBox"),
+      toggleHidden: document.getElementById("toggleHidden"),
+      itemList: document.getElementById("itemList"),
+      doneCount: document.getElementById("doneCount"),
+      remainingCount: document.getElementById("remainingCount"),
+      currentIndexStat: document.getElementById("currentIndexStat"),
+      filterCount: document.getElementById("filterCount"),
+      progressFill: document.getElementById("progressFill"),
+      heroReason: document.getElementById("heroReason"),
+      heroTitle: document.getElementById("heroTitle"),
+      heroMeta: document.getElementById("heroMeta"),
+      crumbIndex: document.getElementById("crumbIndex"),
+      crumbCategory: document.getElementById("crumbCategory"),
+      crumbMonth: document.getElementById("crumbMonth"),
+      crumbImage: document.getElementById("crumbImage"),
+      imageWrap: document.getElementById("imageWrap"),
+      gtDescription: document.getElementById("gtDescription"),
+      predDescription: document.getElementById("predDescription"),
+      keyObjects: document.getElementById("keyObjects"),
+      judgeViolation: document.getElementById("judgeViolation"),
+      judgeRegRef: document.getElementById("judgeRegRef"),
+      judgeSummary: document.getElementById("judgeSummary"),
+      judgeReasoning: document.getElementById("judgeReasoning"),
+      secondarySummary: document.getElementById("secondarySummary"),
+      hiddenPanel: document.getElementById("hiddenPanel"),
+      hdrOptions: document.getElementById("hdrOptions"),
+      dqOptions: document.getElementById("dqOptions"),
+      clarityOptions: document.getElementById("clarityOptions"),
+      notesBox: document.getElementById("notesBox"),
+      completionStatus: document.getElementById("completionStatus"),
+      saveStatus: document.getElementById("saveStatus"),
+      prevBtn: document.getElementById("prevBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      saveNextBtn: document.getElementById("saveNextBtn"),
+      markClearBtn: document.getElementById("markClearBtn"),
+      exportCsvBtn: document.getElementById("exportCsvBtn"),
+      exportJsonBtn: document.getElementById("exportJsonBtn"),
+      clearLocalBtn: document.getElementById("clearLocalBtn"),
+      openImageBtn: document.getElementById("openImageBtn"),
+    };
+
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveDraft() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.draft));
+      el.saveStatus.textContent = `已本地保存 · ${new Date().toLocaleTimeString()}`;
+    }
+
+    function getMergedRow(row) {
+      const draft = state.draft[row.id] || {};
+      return { ...row, ...draft };
+    }
+
+    function categories() {
+      const values = Array.from(new Map(rows.map(r => [r.gt_category_id, r.gt_category_name])).entries());
+      return values.sort((a, b) => a[0].localeCompare(b[0]));
+    }
+
+    function ensureCurrentVisible(filtered) {
+      if (!filtered.length) {
+        state.currentId = null;
+        return;
+      }
+      if (!filtered.some(r => r.id === state.currentId)) {
+        state.currentId = filtered[0].id;
+      }
+    }
+
+    function getFilteredRows() {
+      let filtered = rows.slice();
+      if (state.filterReason === "UNFINISHED_ONLY") {
+        filtered = filtered.filter(r => !isComplete(getMergedRow(r)));
+      } else if (state.filterReason !== "ALL") {
+        filtered = filtered.filter(r => r.sample_reason === state.filterReason);
+      }
+      if (state.filterCategory !== "ALL") {
+        filtered = filtered.filter(r => r.gt_category_id === state.filterCategory);
+      }
+      if (state.search.trim()) {
+        const q = state.search.trim().toLowerCase();
+        filtered = filtered.filter(r =>
+          r.id.toLowerCase().includes(q) ||
+          (r.gt_description || "").toLowerCase().includes(q) ||
+          (r.pred_description || "").toLowerCase().includes(q)
+        );
+      }
+      return filtered;
+    }
+
+    function isComplete(row) {
+      return !!(String(row.auditor1_hazard_detection_rate || "").trim() &&
+        String(row.auditor1_description_quality_score || "").trim() &&
+        String(row.auditor1_clarity_label || "").trim());
+    }
+
+    function buildCategorySelect() {
+      el.filterCategory.innerHTML = `<option value="ALL">全部类别</option>` +
+        categories().map(([id, name]) => `<option value="${id}">${id} · ${escapeHtml(name)}</option>`).join("");
+    }
+
+    function escapeHtml(text) {
+      return String(text ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function renderList(filtered) {
+      el.itemList.innerHTML = filtered.map((r, i) => {
+        const row = getMergedRow(r);
+        const active = r.id === state.currentId ? "active" : "";
+        const done = isComplete(row) ? "done" : "";
+        const reasonClass = `reason-${r.sample_reason}`;
+        return `
+          <div class="item ${active} ${done}" data-id="${r.id}">
+            <div class="top">
+              <span class="badge ${reasonClass}">${r.sample_reason}</span>
+              <span class="meta">${i + 1}</span>
+            </div>
+            <div class="meta">${r.month} · ${r.gt_category_id} · ${escapeHtml(r.gt_category_name)}</div>
+            <div class="id">${escapeHtml(r.id)}</div>
+          </div>
+        `;
+      }).join("");
+      el.itemList.querySelectorAll(".item").forEach(node => {
+        node.addEventListener("click", () => {
+          state.currentId = node.dataset.id;
+          render();
+        });
+      });
+    }
+
+    function renderImage(row) {
+      const src = row.image_browser_path || "";
+      if (!src) {
+        el.imageWrap.innerHTML = `<div class="image-fallback">没有可用图片路径。</div>`;
+        return;
+      }
+      el.imageWrap.innerHTML = `<img alt="audit image" src="${src}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'image-fallback',innerHTML:'图片加载失败。<br><small>${escapeHtml(row.image_browser_path)}</small>'}))">`;
+    }
+
+    function renderTokens(text) {
+      const parts = String(text || "").split("|").map(s => s.trim()).filter(Boolean);
+      if (!parts.length) return `<span class="content">无</span>`;
+      return parts.map(p => `<span class="token">${escapeHtml(p)}</span>`).join("");
+    }
+
+    function setOptionGroup(container, values, current, className="") {
+      container.innerHTML = values.map(v => {
+        const label = typeof v === "object" ? v.label : v;
+        const value = typeof v === "object" ? v.value : v;
+        const active = String(current || "") === String(value) ? "active" : "";
+        return `<button class="option ${className} ${active}" data-value="${value}">${label}</button>`;
+      }).join("");
+    }
+
+    function updateOptionHandlers() {
+      el.hdrOptions.querySelectorAll(".option").forEach(btn => {
+        btn.addEventListener("click", () => updateCurrent({ auditor1_hazard_detection_rate: btn.dataset.value }));
+      });
+      el.dqOptions.querySelectorAll(".option").forEach(btn => {
+        btn.addEventListener("click", () => updateCurrent({ auditor1_description_quality_score: btn.dataset.value }));
+      });
+      el.clarityOptions.querySelectorAll(".option").forEach(btn => {
+        btn.addEventListener("click", () => updateCurrent({ auditor1_clarity_label: btn.dataset.value }));
+      });
+    }
+
+    function updateCurrent(patch) {
+      if (!state.currentId) return;
+      const prev = state.draft[state.currentId] || {};
+      state.draft[state.currentId] = { ...prev, ...patch };
+      saveDraft();
+      render();
+    }
+
+    function renderDetail(filtered) {
+      if (!state.currentId) {
+        el.heroTitle.textContent = "没有匹配样本";
+        return;
+      }
+      const index = filtered.findIndex(r => r.id === state.currentId);
+      const base = filtered[index];
+      const row = getMergedRow(base);
+
+      el.heroReason.textContent = row.sample_reason;
+      el.heroReason.className = `eyebrow badge reason-${row.sample_reason}`;
+      el.heroTitle.textContent = row.id;
+      el.heroMeta.textContent = `${row.month} · 类别 ${row.gt_category_id} / ${row.gt_category_name} · 样本桶 ${row.sample_reason}`;
+
+      el.crumbIndex.textContent = `第 ${index + 1} / ${filtered.length} 条`;
+      el.crumbCategory.textContent = `${row.gt_category_id} · ${row.gt_category_name}`;
+      el.crumbMonth.textContent = row.month;
+      el.crumbImage.textContent = row.image_path || "无图片路径";
+      el.currentIndexStat.textContent = String(index + 1);
+
+      renderImage(row);
+      el.gtDescription.textContent = row.gt_description || "";
+      el.predDescription.textContent = row.pred_description || "";
+      el.keyObjects.innerHTML = renderTokens(row.judge_key_objects);
+      el.judgeViolation.textContent = row.judge_violation || "";
+      el.judgeRegRef.textContent = row.judge_regulation_ref || "";
+
+      el.judgeSummary.textContent =
+        `HDR=${row.judge_hazard_detection_rate || "?"}, DQ=${row.judge_description_quality_score || "?"}, Final=${row.judge_final_score || "?"}`;
+      el.judgeReasoning.textContent = row.judge_reasoning || "";
+      el.secondarySummary.textContent =
+        (row.auditor2_hazard_detection_rate || row.auditor2_description_quality_score || row.auditor2_clarity_label)
+          ? `HDR=${row.auditor2_hazard_detection_rate || "?"}, DQ=${row.auditor2_description_quality_score || "?"}, clarity=${row.auditor2_clarity_label || "?"}`
+          : "无";
+
+      el.hiddenPanel.classList.toggle("show", !!state.showHidden);
+
+      setOptionGroup(el.hdrOptions, [0,1], row.auditor1_hazard_detection_rate, "green");
+      setOptionGroup(el.dqOptions, [1,2,3,4,5], row.auditor1_description_quality_score);
+      setOptionGroup(el.clarityOptions, [
+        { value: "clear", label: "clear" },
+        { value: "borderline", label: "borderline" },
+        { value: "ambiguous", label: "ambiguous" },
+      ], row.auditor1_clarity_label);
+      updateOptionHandlers();
+
+      el.notesBox.value = row.auditor1_notes || "";
+      el.completionStatus.textContent = isComplete(row) ? "本条已完成" : "本条未完成";
+      el.completionStatus.style.color = isComplete(row) ? "var(--accent-2)" : "var(--accent)";
+    }
+
+    function renderStats(filtered) {
+      const merged = rows.map(getMergedRow);
+      const done = merged.filter(isComplete).length;
+      const remaining = rows.length - done;
+      el.doneCount.textContent = String(done);
+      el.remainingCount.textContent = String(remaining);
+      el.filterCount.textContent = String(filtered.length);
+      el.progressFill.style.width = `${(done / rows.length) * 100}%`;
+    }
+
+    function render() {
+      const filtered = getFilteredRows();
+      ensureCurrentVisible(filtered);
+      renderStats(filtered);
+      renderList(filtered);
+      renderDetail(filtered);
+    }
+
+    function move(delta) {
+      const filtered = getFilteredRows();
+      if (!filtered.length || !state.currentId) return;
+      const idx = filtered.findIndex(r => r.id === state.currentId);
+      const next = filtered[Math.max(0, Math.min(filtered.length - 1, idx + delta))];
+      if (next) {
+        state.currentId = next.id;
+        render();
+      }
+    }
+
+    function exportCsv() {
+      const merged = rows.map(getMergedRow);
+      const headers = Object.keys(merged[0]);
+      const orderedHeaders = headers.filter(h => !h.startsWith("_") && h !== "image_browser_path");
+      const csv = [
+        orderedHeaders.join(","),
+        ...merged.map(row => orderedHeaders.map(h => csvEscape(row[h] ?? "")).join(",")),
+      ].join("\n");
+      downloadBlob(csv, "text/csv;charset=utf-8", "p1-kimi-k2.5-audit-progress.csv");
+    }
+
+    function exportJson() {
+      downloadBlob(JSON.stringify(state.draft, null, 2), "application/json", "p1-kimi-k2.5-audit-progress.json");
+    }
+
+    function csvEscape(value) {
+      const text = String(value ?? "");
+      if (/[",\n]/.test(text)) {
+        return '"' + text.replaceAll('"', '""') + '"';
+      }
+      return text;
+    }
+
+    function downloadBlob(content, type, filename) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearCurrent() {
+      if (!state.currentId) return;
+      const next = { ...state.draft[state.currentId] };
+      next.auditor1_hazard_detection_rate = "";
+      next.auditor1_description_quality_score = "";
+      next.auditor1_clarity_label = "";
+      next.auditor1_notes = "";
+      state.draft[state.currentId] = next;
+      saveDraft();
+      render();
+    }
+
+    function clearAllLocal() {
+      if (!confirm("确认清空当前浏览器里的本地缓存？不会删除原始 CSV。")) return;
+      state.draft = {};
+      localStorage.removeItem(STORAGE_KEY);
+      render();
+    }
+
+    function bindEvents() {
+      buildCategorySelect();
+      el.filterReason.addEventListener("change", e => { state.filterReason = e.target.value; render(); });
+      el.filterCategory.addEventListener("change", e => { state.filterCategory = e.target.value; render(); });
+      el.searchBox.addEventListener("input", e => { state.search = e.target.value; render(); });
+      el.toggleHidden.addEventListener("change", e => { state.showHidden = e.target.checked; render(); });
+      el.prevBtn.addEventListener("click", () => move(-1));
+      el.nextBtn.addEventListener("click", () => move(1));
+      el.saveNextBtn.addEventListener("click", () => { saveDraft(); move(1); });
+      el.markClearBtn.addEventListener("click", clearCurrent);
+      el.exportCsvBtn.addEventListener("click", exportCsv);
+      el.exportJsonBtn.addEventListener("click", exportJson);
+      el.clearLocalBtn.addEventListener("click", clearAllLocal);
+      el.notesBox.addEventListener("input", e => updateCurrent({ auditor1_notes: e.target.value }));
+      el.openImageBtn.addEventListener("click", () => {
+        const row = getMergedRow(rows.find(r => r.id === state.currentId));
+        if (row?.image_browser_path) {
+          window.open(row.image_browser_path, "_blank");
+        }
+      });
+
+      document.addEventListener("keydown", e => {
+        const tag = document.activeElement?.tagName;
+        if (tag === "TEXTAREA" || tag === "INPUT") return;
+        if (e.key === "ArrowRight") move(1);
+        if (e.key === "ArrowLeft") move(-1);
+        if (e.key === "0" || e.key === "1") updateCurrent({ auditor1_hazard_detection_rate: e.key });
+        if ("12345".includes(e.key)) updateCurrent({ auditor1_description_quality_score: e.key });
+        if (e.key.toLowerCase() === "c") updateCurrent({ auditor1_clarity_label: "clear" });
+        if (e.key.toLowerCase() === "b") updateCurrent({ auditor1_clarity_label: "borderline" });
+        if (e.key.toLowerCase() === "a") updateCurrent({ auditor1_clarity_label: "ambiguous" });
+      });
+    }
+
+    bindEvents();
+    render();
+  </script>
+</body>
+</html>
