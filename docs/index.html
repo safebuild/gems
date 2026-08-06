@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SafeBuild-Bench | KDD 2026</title>
+    <meta
+      name="description"
+      content="SafeBuild-Bench is a temporal-robust construction safety benchmark with graph-enhanced data mining for evaluating multimodal large language models. Published at KDD 2026."
+    >
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://safebuild.github.io/gems/">
+    <meta property="og:title" content="SafeBuild-Bench: A Temporal-Robust Construction Safety Benchmark">
+    <meta
+      property="og:description"
+      content="A KDD 2026 benchmark for construction safety understanding under realistic temporal and site variation. 3,314 expert-verified task instances, openly released."
+    >
+    <meta property="og:image" content="https://safebuild.github.io/gems/assets/kdd-intro.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="site-header" aria-label="Primary navigation">
+      <a class="brand" href="#top">SafeBuild-Bench</a>
+      <nav class="nav-links" aria-label="Page sections">
+        <a href="#abstract">Abstract</a>
+        <a href="#method">GEMS</a>
+        <a href="#benchmark">Benchmark</a>
+        <a href="#results">Results</a>
+        <a href="#release">Release</a>
+        <a href="#cite">Cite</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="paper-title">
+        <div class="hero-shade"></div>
+        <div class="hero-inner">
+          <p class="venue">ACM SIGKDD 2026 &middot; Jeju Island, Korea</p>
+          <h1 id="paper-title">
+            SafeBuild-Bench: A Temporal-Robust Construction Safety Benchmark
+            with Graph-Enhanced Data Mining
+          </h1>
+          <p class="authors">
+            Yi Cui, Zilin Wang, Yijie Xu, Qianyi Cai, Huizai Yao, Shuai Jiang,
+            Bingzhuo Zhong, Hui Xiong
+          </p>
+          <p class="hero-copy">
+            A construction-safety benchmark mined from real inspection archives,
+            designed to evaluate multimodal LLMs under temporal and site variation
+            instead of static curated imagery.
+          </p>
+          <div class="hero-actions" aria-label="Project links">
+            <a class="button primary" href="assets/SafeBuild-Bench-KDD2026.pdf">Paper PDF</a>
+            <a class="button" href="https://arxiv.org/abs/2608.00068">arXiv</a>
+            <a class="button" href="https://doi.org/10.1145/3770855.3817581">ACM DOI</a>
+            <a class="button" href="https://huggingface.co/datasets/safebuild/SafeBuild-Bench">Dataset</a>
+            <a class="button" href="https://github.com/safebuild/gems">Code</a>
+            <a class="button" href="assets/SafeBuild-Bench-KDD2026-poster.pdf">Poster</a>
+            <a class="button ghost" href="#cite">BibTeX</a>
+          </div>
+        </div>
+        <aside class="metric-strip" aria-label="Benchmark summary">
+          <div>
+            <strong>100K+</strong>
+            <span>raw records</span>
+          </div>
+          <div>
+            <strong>3,314</strong>
+            <span>expert-verified instances</span>
+          </div>
+          <div>
+            <strong>19</strong>
+            <span>hazard categories</span>
+          </div>
+          <div>
+            <strong>5</strong>
+            <span>months of site variation</span>
+          </div>
+        </aside>
+      </section>
+
+      <section class="section intro-grid" id="abstract" aria-labelledby="abstract-title">
+        <div class="section-kicker">Paper Overview</div>
+        <div>
+          <h2 id="abstract-title">Construction safety is data-rich, but information-poor.</h2>
+          <p>
+            Construction-safety models must handle concrete deployment risks, such
+            as workers near scaffold edges without guardrails, rather than only
+            recognize common objects in curated images. Real inspection archives
+            are redundant, long-tailed, and collected across changing sites and
+            months.
+          </p>
+          <p>
+            SafeBuild-Bench is mined from 100K+ industrial image-text records and
+            contains 3,314 task instances, each backed by its own expert-verified
+            image. It covers multiple-choice hazard identification and free-form
+            hazard description, while retaining temporal and site metadata for
+            stratified robustness analysis.
+          </p>
+          <p>
+            The benchmark spans five collection months, July to November 2025,
+            and every instance keeps its capture month. Month-stratified scores
+            can therefore be reported alongside the aggregate number. Fixed
+            models vary materially across those slices, which is the argument for
+            reporting them; the released metadata supports that analysis rather
+            than a strict forward-chaining or held-out-site protocol.
+          </p>
+        </div>
+      </section>
+
+      <section class="visual-band" aria-label="Construction safety data dichotomy">
+        <figure class="wide-figure">
+          <img src="assets/kdd-intro.png" alt="Illustration of common low-risk records and rare long-tail construction hazards">
+          <figcaption>
+            Large inspection archives contain many repeated low-risk records, while
+            safety-critical hazards form a sparse long tail that deployment systems
+            must still understand.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="section method-section" id="method" aria-labelledby="method-title">
+        <div class="section-kicker">Curation Pipeline</div>
+        <h2 id="method-title">GEMS mines informative candidates before expert verification.</h2>
+        <p class="section-lead">
+          GEMS combines proxy-model confusion with graph-based diversity. The
+          objective is not to auto-label hazards, but to surface a compact,
+          non-duplicate review queue from redundant industrial streams.
+        </p>
+
+        <div class="pipeline-steps">
+          <article>
+            <span>01</span>
+            <h3>Graph Construction</h3>
+            <p>Fuse image-text records into multimodal embeddings and connect nearby scenes through a sparse k-NN graph.</p>
+          </article>
+          <article>
+            <span>02</span>
+            <h3>Uncertainty Signal</h3>
+            <p>Use a proxy MLLM's normalized likelihood as a confusion score for potentially informative samples.</p>
+          </article>
+          <article>
+            <span>03</span>
+            <h3>Lazy Greedy Selection</h3>
+            <p>Apply a CELF-based submodular objective to balance high-value hazards against redundancy saturation.</p>
+          </article>
+        </div>
+
+        <figure class="framed-figure">
+          <img src="assets/KDD-new.png" alt="Overview of the GEMS graph-enhanced multimodal selection framework">
+          <figcaption>GEMS selects an informational core for scalable benchmark construction.</figcaption>
+        </figure>
+      </section>
+
+      <section class="section benchmark-section" id="benchmark" aria-labelledby="benchmark-title">
+        <div class="section-kicker">Benchmark</div>
+        <h2 id="benchmark-title">Two tasks, one deployment-oriented safety setting.</h2>
+        <p class="section-lead">
+          The benchmark keeps month and site metadata so evaluation can be reported
+          as aggregate scores and as deployment-relevant slices.
+        </p>
+
+        <div class="task-grid">
+          <article class="task-card">
+            <p class="task-count">2,200 instances</p>
+            <h3>Hazard Identification</h3>
+            <p>
+              Multiple-choice questions ask models to select the primary hazard
+              from visually and semantically similar categories.
+            </p>
+            <dl>
+              <div>
+                <dt>Metrics</dt>
+                <dd>Accuracy and Macro-Recall</dd>
+              </div>
+              <div>
+                <dt>Stress</dt>
+                <dd>Fine-grained category discrimination</dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="task-card accent">
+            <p class="task-count">1,114 instances</p>
+            <h3>Hazard Description</h3>
+            <p>
+              Free-form prompts evaluate whether models detect hazards and provide
+              specific, grounded safety descriptions.
+            </p>
+            <dl>
+              <div>
+                <dt>Metrics</dt>
+                <dd>Hazard Detection Rate and Description Quality</dd>
+              </div>
+              <div>
+                <dt>Scoring</dt>
+                <dd>Fixed GPT-4o rubric-based judge with audit evidence</dd>
+              </div>
+            </dl>
+          </article>
+        </div>
+
+        <figure class="framed-figure">
+          <img src="assets/category_sunburst_english.png" alt="SafeBuild-Bench category distribution across five safety domains and nineteen fine-grained categories">
+          <figcaption>SafeBuild-Bench spans five safety domains and nineteen fine-grained hazard categories.</figcaption>
+        </figure>
+      </section>
+
+      <section class="section sample-section" aria-labelledby="samples-title">
+        <div class="section-kicker">Examples</div>
+        <h2 id="samples-title">Samples expose subtle safety-rule failures.</h2>
+        <div class="sample-grid">
+          <article class="sample-card">
+            <img src="assets/case1_00.jpg" alt="Orderly construction site scene with no primary hazard">
+            <div class="sample-body">
+              <p class="tag safe">MCQ</p>
+              <h3>No Hazard</h3>
+              <p>The site is orderly, with fire extinguishers properly stored and accessible.</p>
+            </div>
+          </article>
+          <article class="sample-card">
+            <img src="assets/case2_01night.jpg" alt="Night construction scene with safety management issue">
+            <div class="sample-body">
+              <p class="tag warning">MCQ</p>
+              <h3>Safety Management</h3>
+              <p>The scene tests whether models notice missing warning signs and covered equipment risks.</p>
+            </div>
+          </article>
+          <article class="sample-card">
+            <img src="assets/case1_21.jpg" alt="Construction hazard description example with partial model match">
+            <div class="sample-body">
+              <p class="tag inspect">Description</p>
+              <h3>Partial Match</h3>
+              <p>A model can detect hazards but miss key reference objects needed for a high-quality explanation.</p>
+            </div>
+          </article>
+          <article class="sample-card">
+            <img src="assets/case2_20danger.jpg" alt="Construction hazard scene where a model missed the hazard">
+            <div class="sample-body">
+              <p class="tag fail">Description</p>
+              <h3>Missed Hazard</h3>
+              <p>The model incorrectly reports no visible hazard despite gaps in safety netting.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section results-section" id="results" aria-labelledby="results-title">
+        <div class="section-kicker">Evaluation</div>
+        <h2 id="results-title">Current MLLMs remain far from reliable construction-safety understanding.</h2>
+        <p class="section-lead">
+          The best overall score is near 60, and strong models differ sharply
+          across identification, description, and month-level slices.
+        </p>
+
+        <div class="result-layout">
+          <div class="table-wrap">
+            <table>
+              <caption>
+                Main SafeBuild-Bench results as published. The two description
+                columns were scored before the reference correction described
+                under <a href="#release">Release</a>; identification reproduces
+                exactly on the released data.
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Model</th>
+                  <th scope="col">Identification Acc.</th>
+                  <th scope="col">Macro-Recall</th>
+                  <th scope="col">HDR</th>
+                  <th scope="col">Desc. Quality</th>
+                  <th scope="col">Overall</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="winner">
+                  <th scope="row">Kimi-K2.5</th>
+                  <td>48.7</td>
+                  <td>67.7</td>
+                  <td>72.6</td>
+                  <td>53.7</td>
+                  <td>60.7</td>
+                </tr>
+                <tr>
+                  <th scope="row">Gemini-3-Flash-Preview</th>
+                  <td>55.8</td>
+                  <td>65.8</td>
+                  <td>67.6</td>
+                  <td>48.4</td>
+                  <td>59.4</td>
+                </tr>
+                <tr>
+                  <th scope="row">Qwen3-VL-Plus</th>
+                  <td>40.3</td>
+                  <td>53.7</td>
+                  <td>79.9</td>
+                  <td>62.5</td>
+                  <td>59.1</td>
+                </tr>
+                <tr>
+                  <th scope="row">Claude-4.5-Sonnet</th>
+                  <td>48.3</td>
+                  <td>56.2</td>
+                  <td>64.4</td>
+                  <td>50.6</td>
+                  <td>54.9</td>
+                </tr>
+                <tr>
+                  <th scope="row">GPT-4o</th>
+                  <td>34.3</td>
+                  <td>43.8</td>
+                  <td>66.5</td>
+                  <td>50.7</td>
+                  <td>48.8</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <figure class="side-figure">
+            <img src="assets/radar_models_acc.png" alt="Radar chart comparing category-wise hazard identification accuracy for representative models">
+            <figcaption>Category-wise identification accuracy varies substantially across hazards and model families.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section release-section" id="release" aria-labelledby="release-title">
+        <div class="section-kicker">Release</div>
+        <h2 id="release-title">The benchmark, the mining code, and the evaluation protocol are public.</h2>
+        <p class="section-lead">
+          The dataset is released under CC BY 4.0. Instance IDs in the release
+          match the evaluated sets behind the paper's tables exactly.
+        </p>
+        <div class="release-grid">
+          <article>
+            <h3><a href="https://huggingface.co/datasets/safebuild/SafeBuild-Bench">Benchmark Data</a></h3>
+            <p>3,314 images with hazard categories, reference descriptions, judge criteria, capture month, and split labels. Hugging Face <code>imagefolder</code> layout.</p>
+          </article>
+          <article>
+            <h3><a href="https://github.com/safebuild/gems">GEMS Codebase</a></h3>
+            <p>Graph-enhanced mining for candidate selection from redundant multimodal inspection streams, plus the MCQ and description evaluation runners.</p>
+          </article>
+          <article>
+            <h3>Reference Correction</h3>
+            <p>196 November description references were regenerated from their Chinese expert annotations after publication. The released data is corrected; the paper's description scores are not, and will not reproduce. Four instances remain unscorable and are listed in the patch file.</p>
+          </article>
+          <article>
+            <h3>Intended Use</h3>
+            <p>Safety-focused evaluation and improvement. Not for biometric identification, worker surveillance, or automated disciplinary decisions.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section citation-section" id="cite" aria-labelledby="cite-title">
+        <div class="section-kicker">Citation</div>
+        <div class="citation-header">
+          <h2 id="cite-title">BibTeX</h2>
+          <button class="copy-button" type="button" data-copy-target="bibtex">Copy</button>
+        </div>
+        <pre id="bibtex"><code>@inproceedings{cui2026safebuild,
+  author    = {Cui, Yi and Wang, Zilin and Xu, Yijie and Cai, Qianyi and
+               Yao, Huizai and Jiang, Shuai and Zhong, Bingzhuo and Xiong, Hui},
+  title     = {SafeBuild-Bench: A Temporal-Robust Construction Safety Benchmark
+               with Graph-Enhanced Data Mining},
+  year      = {2026},
+  isbn      = {979-8-4007-2259-2},
+  publisher = {Association for Computing Machinery},
+  address   = {New York, NY, USA},
+  url       = {https://doi.org/10.1145/3770855.3817581},
+  doi       = {10.1145/3770855.3817581},
+  booktitle = {Proceedings of the 32nd ACM SIGKDD Conference on Knowledge
+               Discovery and Data Mining V.2},
+  numpages  = {12},
+  location  = {Jeju Island, Republic of Korea},
+  series    = {KDD 2026}
+}</code></pre>
+        <p class="cite-note">
+          An open-access preprint is available at
+          <a href="https://arxiv.org/abs/2608.00068">arXiv:2608.00068</a>.
+        </p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>SafeBuild-Bench &middot; KDD 2026 &middot; Hong Kong University of Science and Technology (Guangzhou)</p>
+      <p class="footer-links">
+        <a href="https://doi.org/10.1145/3770855.3817581">ACM DL</a>
+        <a href="https://arxiv.org/abs/2608.00068">arXiv</a>
+        <a href="https://huggingface.co/datasets/safebuild/SafeBuild-Bench">Hugging Face</a>
+        <a href="https://github.com/safebuild/gems">GitHub</a>
+        <span>Dataset released under CC BY 4.0</span>
+      </p>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
